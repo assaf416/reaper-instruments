@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Piano - Reaper Instruments</title>
+<meta name="description" content="Four velocity-layered pianos with reverb as a JSFX instrument for REAPER.">
+<link rel="stylesheet" href="style.css">
+<style>:root { --accent: #5fcf80; }</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html"><b>416</b> Reaper Instruments</a>
+  <nav aria-label="Instruments">
+      <a href="index.html">Home</a>
+      <a href="mellotron.html">Mellotron</a>
+      <a href="piano.html" class="on">Piano</a>
+      <a href="drums.html">Drums</a>
+      <a href="guitar.html">Guitar</a>
+      <a href="organ.html">Organ</a>
+      <a href="synth.html">Synth</a>
+      <a href="generalmidi.html">General MIDI</a>
+      <a href="guitar-rig.html">Guitar Rig</a>
+      <a href="bass-rig.html">Bass Rig</a>
+      <a href="controllers.html">Controllers</a>
+      <a href="music-tools.html">Music Tools</a>
+  </nav>
+</div></header>
+<main class="wrap">
+<section class="hero">
+  <h1>Piano</h1>
+  <p class="tag">Four velocity-layered pianos with reverb: two acoustic uprights, a Fender Rhodes and a WurliTzer.</p>
+  <span class="lcd">4 pianos &middot; velocity layers</span>
+  <figure class="shot"><div class="shot-scroll"><img src="img/piano.png" alt="Piano plugin window in REAPER"></div><figcaption>The Piano plugin window; the keyboard lights up with played notes and a line shows the velocity layer of the last note.</figcaption></figure>
+</section><div class="btns">
+  <a class="btn primary" href="https://github.com/assaf416/reaper-instruments/blob/master/Piano/README.md">README on GitHub</a>
+  <a class="btn" href="https://github.com/assaf416/reaper-instruments/tree/master/Piano">Browse the folder</a>
+  <a class="btn" href="index.html">&larr; All instruments</a>
+</div><div class="grid">
+<div class="panel"><h2>What it is</h2>
+<p>Four pianos from the Decent Sampler library with real velocity layers and a built-in reverb. Click an instrument cell (or the display arrows) to load one; drag the round knobs to set reverb and output level.</p>
+<p>Each piano plays the first 3.5&ndash;6 seconds of every note with a smooth fade (the full libraries are 330&ndash;650 MB each, only the samples that are used are included).</p></div>
+<div class="panel c2"><h2>Features</h2><ul>
+<li>Velocity layers, reflected by a <b>layer readout</b> (last note / velocity / layer)</li>
+<li>Keyboard display that lights up for played notes</li>
+<li>Reverb mix and room-size knobs</li>
+<li>Sustain pedal (CC64) supported</li>
+<li>Ctrl+click or double-click a knob to reset it</li></ul></div>
+<div class="panel wide c3"><h2>The four pianos</h2>
+<div class="table-scroll"><table>
+<tr><th>Piano</th><th>Library</th><th>Layers</th><th>Notes</th></tr>
+<tr><td>Midnight Upright</td><td>Midnight Upright V2</td><td>3 (soft / medium / hard)</td><td>acoustic upright, 51 samples</td></tr>
+<tr><td>The King's Upright</td><td>The King's Upright</td><td>2</td><td>acoustic upright, 46 samples</td></tr>
+<tr><td>Matt's Fender Rhodes</td><td>Matt's Fender Rhodes</td><td>4</td><td>electric piano, 100 samples (every 3rd key)</td></tr>
+<tr><td>WurliTzer</td><td>WurliTzer 1.2 by Daniel Rosenholm (pianobook.co.uk)</td><td>up to 5 per key</td><td>electric piano ("Line" pickup signal), 138 samples, folded to mono</td></tr>
+</table></div></div>
+<div class="panel c4"><h2>MIDI &amp; track setup</h2>
+<ol class="steps"><li>Add <code>416-Piano</code> to a track with MIDI.</li><li>Play softly and hard &ndash; the layer readout shows which layer answered.</li><li>Demo project: <code>Piano\projects\Piano_Demo.rpp</code> (a chord at soft, medium and hard velocity).</li></ol>
+<p>Hardware: fader 1 = volume; BANK &lt; / &gt; and the encoder change the piano (<a href="controllers.html">Controllers</a>).</p></div>
+<div class="panel c3"><h2>Install</h2>
+<p>All instruments at once, from the repository root:</p>
+<pre><code>powershell -ExecutionPolicy Bypass -File .\Install-All.ps1</code></pre>
+<p>Or just this one:</p>
+<pre><code>powershell -ExecutionPolicy Bypass -File .\Piano\Install-Piano.ps1</code></pre>
+
+<p>The script copies the plugin into REAPER's <code>Effects</code> folder and links the samples / maps into <code>Data</code> (folder junctions, nothing big is copied). Restart REAPER or re-scan JS plugins, then <b>FX &rarr; Add</b>. Every instrument is listed with the prefix <code>416-</code> (type <code>416</code> in the FX browser).</p>
+</div>
+</div>
+<div class="note"><b>Credits:</b> the samples belong to their authors and keep their licenses &ndash; see the readme / preset files in each <code>samples\&lt;piano&gt;</code> folder.</div>
+</main>
+<footer><div class="wrap">
+  Reaper Instruments &middot; JSFX instruments for REAPER &middot;
+  <a href="https://github.com/assaf416/reaper-instruments">source on GitHub</a> &middot; <a href="index.html">all instruments</a><br>
+  Third-party sample libraries keep their own licenses (see each instrument's CREDITS / README).
+</div></footer>
+</body>
+</html>

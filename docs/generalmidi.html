@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>General MIDI - Reaper Instruments</title>
+<meta name="description" content="General MIDI instrument from the Fluid R3 GM2 SoundFont as a JSFX for REAPER.">
+<link rel="stylesheet" href="style.css">
+<style>:root { --accent: #e8c84a; }</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html"><b>416</b> Reaper Instruments</a>
+  <nav aria-label="Instruments">
+      <a href="index.html">Home</a>
+      <a href="mellotron.html">Mellotron</a>
+      <a href="piano.html">Piano</a>
+      <a href="drums.html">Drums</a>
+      <a href="guitar.html">Guitar</a>
+      <a href="organ.html">Organ</a>
+      <a href="synth.html">Synth</a>
+      <a href="generalmidi.html" class="on">General MIDI</a>
+      <a href="guitar-rig.html">Guitar Rig</a>
+      <a href="bass-rig.html">Bass Rig</a>
+      <a href="controllers.html">Controllers</a>
+      <a href="music-tools.html">Music Tools</a>
+  </nav>
+</div></header>
+<main class="wrap">
+<section class="hero">
+  <h1>General MIDI</h1>
+  <p class="tag">A General MIDI sound module built from the Fluid R3 GM2 SoundFont: 128 programs, variation banks and 31 drum kits, all played from WAV samples.</p>
+  <span class="lcd">128 programs &middot; 31 drum kits</span>
+  <figure class="shot"><div class="shot-scroll"><img src="img/generalmidi.png" alt="General MIDI plugin window in REAPER"></div><figcaption>The General MIDI window, MELODIC tab: 16 GM families, 8 programs per family, variation banks and five knobs.</figcaption></figure>
+</section><div class="btns">
+  <a class="btn primary" href="https://github.com/assaf416/reaper-instruments/blob/master/GeneralMIDI/README.md">README on GitHub</a>
+  <a class="btn" href="https://github.com/assaf416/reaper-instruments/tree/master/GeneralMIDI">Browse the folder</a>
+  <a class="btn" href="index.html">&larr; All instruments</a>
+</div><div class="grid">
+<div class="panel"><h2>What it is</h2>
+<p>A General MIDI sound module for REAPER built from the <b>Fluid R3 GM2</b> SoundFont: 128 GM programs, 61 variation presets (banks 8, 9 and 16) and 31 drum kits, all played from WAV samples stored in the repository's <code>GeneralMIDI</code> folder (about 141 MB, 1,418 mono 16-bit samples).</p>
+<p>Per sample zone the engine handles key and velocity ranges, root key and tuning, loop points, volume envelope, pan, attenuation, low-pass cutoff, reverb send and exclusive classes (closed hi-hat cuts the open one). Presets load on demand.</p></div>
+<div class="panel c2"><h2>Controls</h2><ul>
+<li><b>MELODIC tab:</b> pick a family (16 GM families), a program (8 per family) and, when the program has them, a variation bank</li>
+<li><b>DRUM KITS tab:</b> one of 31 kits (Standard, Room, Power, Electronic, TR-808, Jazz, Brush, Orchestra, &hellip;)</li>
+<li>Five knobs: Volume, Reverb Mix, Reverb Size, Tune, Release (drag, Shift = fine, mouse wheel, double-click / Ctrl-click reset)</li>
+<li>The keyboard shows the notes that sound</li></ul></div>
+<div class="panel c4"><h2>MIDI &amp; track setup</h2>
+<p>MIDI in: notes + velocity, pitch bend (&plusmn;2), CC64 sustain, CC7 volume, Bank Select (CC0) + Program Change, CC123 all notes off. Send Program Change 0..127 to switch sounds from the track, or automate bank / program.</p>
+<ol class="steps"><li>Add <code>416-GeneralMIDI</code> to a track with MIDI.</li>
+<li>For a drum kit use the DRUM KITS tab.</li>
+<li>Demo: <code>GeneralMIDI\projects\GeneralMIDI_Demo.rpp</code> (piano, strings, bass and a drum kit on four tracks).</li></ol></div>
+<div class="panel c3"><h2>Install</h2>
+<p>All instruments at once, from the repository root:</p>
+<pre><code>powershell -ExecutionPolicy Bypass -File .\Install-All.ps1</code></pre>
+<p>Or just this one:</p>
+<pre><code>powershell -ExecutionPolicy Bypass -File .\GeneralMIDI\Install-GeneralMidi.ps1</code></pre>
+<p>It links the folder as <code>Data\GeneralMIDI</code> (a junction, no copying).</p>
+<p>The script copies the plugin into REAPER's <code>Effects</code> folder and links the samples / maps into <code>Data</code> (folder junctions, nothing big is copied). Restart REAPER or re-scan JS plugins, then <b>FX &rarr; Add</b>. Every instrument is listed with the prefix <code>416-</code> (type <code>416</code> in the FX browser).</p>
+</div>
+</div>
+<div class="note"><b>Limits (from the README):</b> modulation envelopes, LFOs, filter resonance and SoundFont modulators are not implemented, so some pads and effects sound simpler than in a full SF2 player. 64 voices. <b>The SoundFont and extracted WAVs are not in the Git repository:</b> after cloning, put the SF2 in <code>fluid-gm2\</code> and run <code>GeneralMIDI\Build-GeneralMidi-Assets.ps1</code> to regenerate <code>samples\</code>.</div>
+</main>
+<footer><div class="wrap">
+  Reaper Instruments &middot; JSFX instruments for REAPER &middot;
+  <a href="https://github.com/assaf416/reaper-instruments">source on GitHub</a> &middot; <a href="index.html">all instruments</a><br>
+  Third-party sample libraries keep their own licenses (see each instrument's CREDITS / README).
+</div></footer>
+</body>
+</html>

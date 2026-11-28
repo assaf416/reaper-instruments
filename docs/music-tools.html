@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Music Tools - Reaper Instruments</title>
+<meta name="description" content="Chord viewer, chord display, scale filter, solo generator and riff generator: pure JSFX MIDI helpers for REAPER.">
+<link rel="stylesheet" href="style.css">
+<style>:root { --accent: #4fd0c0; }</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html"><b>416</b> Reaper Instruments</a>
+  <nav aria-label="Instruments">
+      <a href="index.html">Home</a>
+      <a href="mellotron.html">Mellotron</a>
+      <a href="piano.html">Piano</a>
+      <a href="drums.html">Drums</a>
+      <a href="guitar.html">Guitar</a>
+      <a href="organ.html">Organ</a>
+      <a href="synth.html">Synth</a>
+      <a href="generalmidi.html">General MIDI</a>
+      <a href="guitar-rig.html">Guitar Rig</a>
+      <a href="bass-rig.html">Bass Rig</a>
+      <a href="controllers.html">Controllers</a>
+      <a href="music-tools.html" class="on">Music Tools</a>
+  </nav>
+</div></header>
+<main class="wrap">
+<section class="hero">
+  <h1>Music Tools</h1>
+  <p class="tag">Five MIDI helpers, written as pure JSFX (EEL2): nothing to install except the files in this folder &ndash; no ReaScript, no Lua, no extensions, no SWS. They work on a clean REAPER install and share the dark knob-style UI of the other instruments.</p>
+  <span class="lcd">chords &middot; scales &middot; solos &middot; riffs</span>
+  <div class="subnav">
+    <a href="#viewer">Chord / Tab / Notes Viewer</a><a href="#display">Chord Display</a><a href="#scale">Scale Filter</a><a href="#solo">Solo Generator</a><a href="#riff">Riff Generator</a><a href="#setup">Track setup</a><a href="#install">Install</a>
+  </div>
+</section>
+<div class="btns">
+  <a class="btn primary" href="https://github.com/assaf416/reaper-instruments/blob/master/MusicTools/README.md">README on GitHub</a>
+  <a class="btn" href="https://github.com/assaf416/reaper-instruments/tree/master/MusicTools">Browse the folder</a>
+  <a class="btn" href="index.html">&larr; All instruments</a>
+</div>
+
+<h2 class="sec" id="viewer">Chord / Tab / Notes Viewer</h2>
+<figure class="shot"><div class="shot-scroll"><img src="img/chord-tab-viewer.png" alt="Chord / Tab / Notes Viewer plugin window" loading="lazy"></div><figcaption>Chord / Tab / Notes Viewer while a demo MIDI item plays: C9 on the piano keys, the fretboard, the chord as tab and the per-bar chord chart.</figcaption></figure>
+<div class="grid">
+<div class="panel"><h2>What it does</h2>
+<p>Shows what the MIDI on its track plays: chord name, note names, a piano keyboard, a guitar fretboard with the chord shape (or every position of the notes), the chord as tab, a tab strip of the last notes, and a <b>chord chart per bar</b> that fills while the project plays. MIDI passes through unchanged. File: <code>ChordTabViewer.jsfx</code>.</p></div>
+<div class="panel c2"><h2>How does it get the notes?</h2>
+<p>A JSFX only sees the MIDI that reaches <i>its own track</i>, so:</p>
+<ol class="steps"><li>Insert it on the track that holds the MIDI item (before the instrument).</li>
+<li>Or make a "Chord View" track and add MIDI sends from the tracks to analyse (one send per track, MIDI only).</li>
+<li>Or play your controller into it live.</li></ol></div>
+<div class="panel c3"><h2>The chord chart</h2>
+<p>While the project plays, every beat is recorded into a chart (REC button, saved with the project). Play the song once and the 16-bar chart is complete; the arrows page through long songs, <b>click a bar</b> to inspect that chord on the fretboard (LIVE returns to the live view). It assumes the time signature of the moment, so songs with time-signature changes get a chart that is only right in the main signature. A JSFX cannot look ahead in the song, which is why the chart fills "as you play".</p></div>
+</div>
+
+<h2 class="sec" id="display">Chord Display</h2>
+<figure class="shot"><div class="shot-scroll"><img src="img/chord-display.png" alt="Chord Display plugin window" loading="lazy"></div><figcaption>Chord Display showing C9 big, with the chord tones colour-coded and the last chords with their bar positions.</figcaption></figure>
+<div class="grid">
+<div class="panel"><h2>What it does</h2>
+<p>Shows the chord that the MIDI on its track plays, <b>as big as the window allows</b>, with a full chord symbol: triads, sevenths, 6/9/11/13 chords, sus / add chords, altered chords (b9 #9 #11 b13 b5 #5), diminished / half-diminished, slash chords (inversions) and power chords &ndash; e.g. Em9, A13, Amaj7, Bm7, G, B13#9, C7b9, F#m7b5, Dsus4, Cmaj9. File: <code>ChordDisplay.jsfx</code>.</p></div>
+<div class="panel c2"><h2>Controls</h2><ul>
+<li><b>FLATS / SHARPS</b> &ndash; accidental spelling</li>
+<li><b>SLASH</b> &ndash; show the bass note for inversions</li>
+<li><b>HOLD after release</b> (ms) &ndash; notes are held for a moment so rolled chords and arpeggios are named as one chord; the sustain pedal (CC64) keeps them</li>
+<li><b>DEMO</b> &ndash; runs through example chords so you can see the naming without playing</li>
+<li>Insert it before the instrument or feed it with MIDI sends; MIDI passes through unchanged</li></ul></div>
+</div>
+
+<h2 class="sec" id="scale">Scale Filter</h2>
+<figure class="shot"><div class="shot-scroll"><img src="img/scale-filter.png" alt="Scale Filter plugin window" loading="lazy"></div><figcaption>Scale Filter in its default state (ALL KEYS: only transpose / velocity apply); the allowed-keys keyboard shows which notes pass.</figcaption></figure>
+<div class="grid">
+<div class="panel"><h2>What it does</h2>
+<p>A MIDI filter for the notes that pass through its track (<code>ScaleFilter.jsfx</code>):</p>
+<ul><li>Raise / lower the notes by octaves and semitones; velocity offset and scale</li>
+<li><b>ALL keys</b> pass, or the keys are limited to a <b>SCALE</b> (Major, Dorian, Phrygian, Lydian, Mixolydian, Minor, Locrian, Melodic minor, Harmonic minor, pentatonics, blues, whole tone) &ndash; notes outside the scale are snapped to the nearest scale note or muted</li>
+<li>Or the keys follow the <b>CHORD</b> the song is on &ndash; from a chord chart typed as <code>/Am/F/C/G/</code> that follows the project bars, or learned from chord notes arriving on a chord-feed MIDI channel (send the chord track here and remap its channel to the feed channel). Keys can be limited to the chord tones, the scale that fits the chord, or the key scale</li></ul>
+<p>Snapped notes always end with the right note-off; everything that is not a note (CC, pitch bend &hellip;) passes through.</p></div>
+</div>
+
+<h2 class="sec" id="solo">Solo Generator</h2>
+<figure class="shot"><div class="shot-scroll"><img src="img/solo-generator.png" alt="Solo Generator plugin window" loading="lazy"></div><figcaption>Solo Generator with the demo project's settings: a blues solo for bars 5-8, shown as piano roll and tab.</figcaption></figure>
+<div class="grid">
+<div class="panel"><h2>What it does</h2>
+<p>Composes a lead line for the <b>bars you pick</b> (first bar + number of bars) over the chords of the song; piano roll + tab in its own window; plays in sync with the transport, only inside those bars. File: <code>SoloGenerator.jsfx</code>.</p>
+<ul><li><b>Key / scale</b> (major, minor, dorian, phrygian, lydian, mixolydian, both pentatonics, blues, harmonic minor) and <b>FOLLOW</b> either <i>key scale</i> or <i>chord scales</i> (mixolydian over dominants, dorian over m7, &hellip;)</li>
+<li><b>Styles:</b> Blues, Rock Lead, Pentatonic Runs, Neo-Classical, Jazz, Country, Funk, Ballad &ndash; they change rhythm, step size, leaps, chromatic approach notes, slide-in grace notes, note length and phrasing</li>
+<li>Phrases are built as A A' B A'' (a motif, its answer, a contrast, the motif with a new ending); the last note resolves to the chord root</li>
+<li>Density, space (rests), humanize, velocity, low note, range, seed; <b>NEW IDEA</b> picks a new seed (the same seed always gives the same solo)</li></ul></div>
+<div class="panel c2"><h2>Chords come from</h2><ul>
+<li><b>TYPED</b> &ndash; the chord chart typed as <code>/Am/Am/Dm/Dm/E7/E7/Am/E7/</code> (bar 1 first; a shorter chart repeats)</li>
+<li><b>LEARNED</b> &ndash; the plugin listens to MIDI chords on its track while the project plays (use MIDI sends from the chord tracks; THRU passes them on) and builds the chart itself</li></ul>
+<p><b>SYNC</b> plays the solo in the project bars you chose; <b>AUDITION</b> plays it in a loop at the project tempo without the transport. Output is plain MIDI, channel 1 by default.</p></div>
+</div>
+
+<h2 class="sec" id="riff">Riff Generator</h2>
+<figure class="shot"><div class="shot-scroll"><img src="img/riff-generator.png" alt="Riff Generator plugin window" loading="lazy"></div><figcaption>Riff Generator with the Hendrix-style preset in G at 80 BPM: piano roll (guitar amber, bass green) and guitar / bass tab.</figcaption></figure>
+<div class="grid">
+<div class="panel"><h2>What it does</h2>
+<p>Type chord bars like <code>/Am,Dm6/E7/Am/</code>, pick style, bars, key and mode, press <b>GENERATE</b>: a <b>guitar riff and a bass line</b> (MIDI) with piano roll and guitar / bass tab, played in sync with the transport. File: <code>RiffGenerator.jsfx</code>.</p>
+<ul><li><b>14 presets</b> (arrows or click the LCD), e.g. Hendrix Style &ndash; G Funk-Blues Stabs (80 BPM), Slow 12-Bar Blues Shuffle in G, Classic Rock Power Riff in Em, Metal Chug in E, Funk Chank in A Dorian, Reggae Skank in G, Surf / Spy Riff, Dotted-Eighth Arpeggios in D, Blues Boogie in A, and <i>Custom</i></li>
+<li>They are <b>original riffs in the style of</b> those players / songs, not transcriptions of any recording</li>
+<li><b>8 styles</b>, each with a main bar, a turnaround for the last bar, a matching bass pattern and a swing amount</li>
+<li>Bars (1&ndash;16), density, variation (ghost notes), humanize, guitar / bass level, seed</li></ul></div>
+<div class="panel c2"><h2>Transport &amp; chord syntax</h2>
+<p>The riff loops from the <b>start bar</b> you choose. <b>SYNC</b> follows the transport at the project tempo; <b>AUDITION</b> plays it with the plugin's own tempo knob. REAPER's project tempo cannot be set from a JSFX, so set the project to the preset tempo yourself. The window shows 4 bars per page.</p>
+<p><b>Chord syntax:</b> bars separated by <code>/</code>, chords in a bar by <code>,</code>. Qualities: <code>m 7 m7 maj7 6 m6 dim dim7 m7b5 aug sus4 sus2 5 9 7#9 m9 add9 7sus4 maj9</code>. An empty string builds a progression from the key and mode.</p></div>
+</div>
+
+<h2 class="sec" id="setup">MIDI / track setup</h2>
+<div class="grid">
+<div class="panel c4"><h2>Which setup works with the instruments</h2>
+<p>Both generators output <b>plain MIDI</b> and no audio, so put the instrument after them in the same chain. The Riff Generator sends guitar on MIDI channel 1 and bass on channel 2.</p>
+<ul><li><b>One instance per instrument (what the demo does):</b> track 1 <i>Riff Generator (SEND: GUITAR ONLY)</i> &rarr; <a href="guitar.html">Guitar</a>; track 2 <i>Riff Generator (SEND: BASS ONLY)</i> &rarr; Guitar set to the bass sound (same preset and seed = same riff). The Guitar / Bass Rig chains can follow the sampler.</li>
+<li><b>One track, two channels:</b> <i>Riff Generator (GUITAR + BASS)</i> &rarr; <a href="generalmidi.html">General MIDI</a> (guitar program on channel 1, bass program on channel 2).</li>
+<li><b>Synth leads:</b> Solo Generator &rarr; <a href="synth.html">Retro Synth</a> or Guitar.</li>
+<li>To get the notes as a MIDI item: arm the track and record its MIDI output (right-click the record-arm button &rarr; <i>Record: output (MIDI)</i>) while the project plays <i>(not tested by the author)</i>.</li></ul></div>
+<div class="panel c3" id="install"><h2>Install</h2>
+<pre><code>powershell -ExecutionPolicy Bypass -File .\MusicTools\Install-MusicTools.ps1</code></pre>
+<p>or <code>Install-All.ps1</code> in the repository root. The files go to <code>&lt;REAPER&gt;\Effects\MusicTools\</code>. In REAPER: <b>FX &rarr; Add</b>, search <i>Chord / Tab</i>, <i>Chord Display</i>, <i>Scale Filter</i>, <i>Solo Generator</i> or <i>Riff Generator</i>.</p>
+<p>Demo project: <code>MusicTools\projects\MusicTools_Demo.rpp</code> (regenerate with <code>Build-MusicToolsDemo.ps1</code>; it uses the Guitar, Retro Synth and Piano instruments, so run <code>Install-All.ps1</code> first).</p></div>
+</div>
+<div class="note"><b>What the author tested</b> (from the README): the first three tools compile in REAPER 7.78, the windows open with the full UI, the Hendrix preset generates a four-bar riff, the playhead follows the transport and the Viewer detects chords from a MIDI item. <b>Not tested:</b> listening to the result with the instruments (only the MIDI events and displays were checked), the LEARNED chord source, the <i>Record: output (MIDI)</i> workflow, songs with tempo or time-signature changes. Chord Display and Scale Filter are the newest tools and that README text does not cover them.</div>
+</main>
+<footer><div class="wrap">
+  Reaper Instruments &middot; JSFX instruments for REAPER &middot;
+  <a href="https://github.com/assaf416/reaper-instruments">source on GitHub</a> &middot; <a href="index.html">all instruments</a><br>
+  Third-party sample libraries keep their own licenses (see each instrument's CREDITS / README).
+</div></footer>
+</body>
+</html>

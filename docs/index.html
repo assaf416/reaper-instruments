@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reaper Instruments - Reaper Instruments</title>
+<meta name="description" content="JSFX instruments for REAPER: Mellotron, Piano, Drums, Guitar, Organ, Retro Synth, General MIDI, rigs and Music Tools.">
+<link rel="stylesheet" href="style.css">
+<style>:root { --accent: #ffa21f; }</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html"><b>416</b> Reaper Instruments</a>
+  <nav aria-label="Instruments">
+      <a href="index.html" class="on">Home</a>
+      <a href="mellotron.html">Mellotron</a>
+      <a href="piano.html">Piano</a>
+      <a href="drums.html">Drums</a>
+      <a href="guitar.html">Guitar</a>
+      <a href="organ.html">Organ</a>
+      <a href="synth.html">Synth</a>
+      <a href="generalmidi.html">General MIDI</a>
+      <a href="guitar-rig.html">Guitar Rig</a>
+      <a href="bass-rig.html">Bass Rig</a>
+      <a href="controllers.html">Controllers</a>
+      <a href="music-tools.html">Music Tools</a>
+  </nav>
+</div></header>
+<main class="wrap">
+<section class="hero">
+  <h1>Reaper Instruments</h1>
+  <p class="tag">Sampled and synthesized instruments for REAPER, written as JSFX plugins with their own graphic UI &ndash; a shared dark, knob-style look, amber LCD displays and coloured section headers. Everything an instrument needs (plugin, samples, images, install script) lives in its own folder.</p>
+  <span class="lcd">JSFX &middot; Windows &middot; REAPER 6+</span>
+  <div class="btns">
+    <a class="btn primary" href="#instruments">Browse the instruments</a>
+    <a class="btn" href="#install">Install</a>
+    <a class="btn" href="https://github.com/assaf416/reaper-instruments">GitHub repository</a>
+  </div>
+</section>
+<h2 class="sec" id="instruments">The instruments</h2>
+<div class="cards">
+<a class="card" href="mellotron.html"><div class="thumb"><img src="img/mellotron.png" alt="Mellotron plugin window" loading="lazy"></div><div class="body"><h3>Mellotron</h3><p>Three tapes at once from the DecenTron library (24 tape sets), per-tape level / pan, wow &amp; flutter, saturation.</p></div></a>
+<a class="card" href="piano.html"><div class="thumb"><img src="img/piano.png" alt="Piano plugin window" loading="lazy"></div><div class="body"><h3>Piano</h3><p>Midnight Upright, The King's Upright, Matt's Fender Rhodes and the WurliTzer, with real velocity layers and reverb.</p></div></a>
+<a class="card" href="drums.html"><div class="thumb"><img src="img/drums.png" alt="Drums plugin window" loading="lazy"></div><div class="body"><h3>Drums</h3><p>Five velocity-layered kits, a 7-channel mixer, reverb, and a MIDI note / CC map editor with Learn for e-drums.</p></div></a>
+<a class="card" href="guitar.html"><div class="thumb"><img src="img/guitar.png" alt="Guitar plugin window" loading="lazy"></div><div class="body"><h3>Guitar</h3><p>62 Reissue Stratocaster, ASAT Clean, ASAT DI, with chorus and a tempo-syncable ping-pong delay.</p></div></a>
+<a class="card" href="organ.html"><div class="thumb"><img src="img/organ.png" alt="Organ plugin window" loading="lazy"></div><div class="body"><h3>Organ</h3><p>Tonewheel organ with rotary speaker: a single-manual edition with 20 presets plus Lord of the Rinks.</p></div></a>
+<a class="card" href="synth.html"><div class="thumb"><img src="img/synth.png" alt="Retro Synth plugin window" loading="lazy"></div><div class="body"><h3>Retro Synth</h3><p>16-voice analog-style polysynth with 34 presets inspired by 70s / 80s pads, leads and basses.</p></div></a>
+<a class="card" href="generalmidi.html"><div class="thumb"><img src="img/generalmidi.png" alt="General MIDI plugin window" loading="lazy"></div><div class="body"><h3>General MIDI</h3><p>Fluid R3 GM2 SoundFont as a JSFX: 128 programs, variation banks, 31 drum kits, all samples as WAV.</p></div></a>
+<a class="card" href="guitar-rig.html"><div class="thumb"><img src="img/guitar-rig.png" alt="Guitar Rig plugin window" loading="lazy"></div><div class="body"><h3>Guitar Rig</h3><p>Tukan Studios' Guitar Station S2 (amps, cabinets, pedals) wired up for the Guitar instrument. Plugin files not redistributed.</p></div></a>
+<a class="card" href="bass-rig.html"><div class="thumb"><img src="img/bass-rig.png" alt="Bass Rig plugin window" loading="lazy"></div><div class="body"><h3>Bass Rig</h3><p>Tukan Studios' Bass Station S2 (bass amp, cabinets, gate, modulation) for any bass track. Plugin files not redistributed.</p></div></a>
+<a class="card" href="controllers.html"><div class="thumb ph">CC &middot; PC &middot; PADS</div><div class="body"><h3>Controllers</h3><p>One shared hardware controller map for every instrument (faders, knobs, bank buttons, pads), built for the Oxygen Pro Mini.</p></div></a>
+<a class="card" href="music-tools.html"><div class="thumb"><img src="img/riff-generator.png" alt="Music Tools plugin window" loading="lazy"></div><div class="body"><h3>Music Tools</h3><p>Chord / Tab / Notes Viewer, Chord Display, Scale Filter, Solo Generator and Riff Generator &ndash; pure JSFX MIDI helpers.</p></div></a>
+</div>
+<h2 class="sec" id="install">Install</h2>
+<div class="grid">
+<div class="panel c3"><h2>All instruments</h2>
+<pre><code>powershell -ExecutionPolicy Bypass -File .\Install-All.ps1</code></pre>
+<p>Or one instrument at a time (<code>Mellotron\Install-Mellotron.ps1</code>, <code>Piano\Install-Piano.ps1</code>, &hellip;). Each script copies the <code>.jsfx</code> into REAPER's <code>Effects</code> folder, copies the small sample maps into <code>Data</code> and links the instrument's <code>samples</code> folder into <code>Data</code> (a folder junction &ndash; nothing big is copied, and the link is re-pointed if you move the repository).</p>
+<p>Then in REAPER: <b>FX &rarr; Add</b>, type <code>416</code> &ndash; every instrument is listed with that prefix (416-Mellotron, 416-Piano, 416-Drums, 416-Guitar, 416-Organ, 416-Synth, 416-GeneralMIDI). Each folder has a <code>projects</code> folder with a demo project.</p></div>
+<div class="panel c2"><h2>With REAPER packages</h2>
+<p>REAPER 7.86 added native <code>.ReaperPkg</code> packages. The <a href="https://github.com/assaf416/reaper-instruments/blob/master/Packages/README.md">Packages</a> folder builds one package per instrument &ndash; open the file and the plugin, samples and a demo template are installed.</p>
+<h2 style="margin-top:14px">Requirements</h2>
+<p>REAPER 6+ on Windows (the install scripts are PowerShell). The JSFX plugins themselves are plain JSFX.</p></div>
+<div class="panel c4"><h2>Demo song</h2>
+<p><a href="https://github.com/assaf416/reaper-instruments/blob/master/DemoSong/README.md">DemoSong</a> is a 24-bar song that plays all the instruments together (drums, bass, guitar with its rig, organ, Rhodes, Mellotron) &ndash; open <code>DemoSong\DemoSong.rpp</code> to test everything at once.</p></div>
+<div class="panel c5"><h2>Samples &amp; licenses</h2>
+<p>The sample folders contain third-party libraries (DecenTron, the pianos, the guitars, the AVL drum kits) that keep their own licenses &ndash; see the README / license files next to them and <a href="https://github.com/assaf416/reaper-instruments/blob/master/Drums/CREDITS.md">Drums/CREDITS.md</a>. The Tukan Guitar / Bass Station plugins and the GeneralMIDI SoundFont samples are not in the repository.</p></div>
+</div>
+</main>
+<footer><div class="wrap">
+  Reaper Instruments &middot; JSFX instruments for REAPER &middot;
+  <a href="https://github.com/assaf416/reaper-instruments">source on GitHub</a> &middot; <a href="index.html">all instruments</a><br>
+  Third-party sample libraries keep their own licenses (see each instrument's CREDITS / README).
+</div></footer>
+</body>
+</html>

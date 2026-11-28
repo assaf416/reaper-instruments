@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mellotron - Reaper Instruments</title>
+<meta name="description" content="Three-tape Mellotron sampler JSFX for REAPER using the DecenTron library.">
+<link rel="stylesheet" href="style.css">
+<style>:root { --accent: #e8743b; }</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html"><b>416</b> Reaper Instruments</a>
+  <nav aria-label="Instruments">
+      <a href="index.html">Home</a>
+      <a href="mellotron.html" class="on">Mellotron</a>
+      <a href="piano.html">Piano</a>
+      <a href="drums.html">Drums</a>
+      <a href="guitar.html">Guitar</a>
+      <a href="organ.html">Organ</a>
+      <a href="synth.html">Synth</a>
+      <a href="generalmidi.html">General MIDI</a>
+      <a href="guitar-rig.html">Guitar Rig</a>
+      <a href="bass-rig.html">Bass Rig</a>
+      <a href="controllers.html">Controllers</a>
+      <a href="music-tools.html">Music Tools</a>
+  </nav>
+</div></header>
+<main class="wrap">
+<section class="hero">
+  <h1>Mellotron</h1>
+  <p class="tag">Three tape-keyboard sounds at once, from the DecenTron sample library: 24 tape sets, per-tape level and pan, wow &amp; flutter and tape saturation.</p>
+  <span class="lcd">3 tapes &middot; 24 tape sets</span>
+  <figure class="shot"><div class="shot-scroll"><img src="img/mellotron.png" alt="Mellotron plugin window in REAPER"></div><figcaption>The Mellotron plugin window in REAPER (default demo state: MkII Flute, M300A and String Section).</figcaption></figure>
+</section><div class="btns">
+  <a class="btn primary" href="https://github.com/assaf416/reaper-instruments/blob/master/Mellotron/README.md">README on GitHub</a>
+  <a class="btn" href="https://github.com/assaf416/reaper-instruments/tree/master/Mellotron">Browse the folder</a>
+  <a class="btn" href="index.html">&larr; All instruments</a>
+</div><div class="grid">
+<div class="panel"><h2>What it is</h2>
+<p>A vintage Mellotron emulation in pure JSFX. <code>Mellotron.jsfx</code> plays the DecenTron samples directly (no ReaSampler needed) and has a clickable graphic UI in the same look as the other instruments.</p>
+<p>Like the real instrument it has 35 keys (G2&ndash;F5, MIDI 55&ndash;89); each tape plays about 8 seconds and then runs out. Keys outside that range are pitch-shifted from the nearest tape note.</p></div>
+<div class="panel c2"><h2>Features</h2><ul>
+<li><b>Three tapes at once</b> &ndash; each key plays the same note on all three tapes, mixed together</li>
+<li><b>24 tape sets</b> from the DecenTron library (strings, choirs, flutes, brass, sax, organ, accordion &hellip;)</li>
+<li><b>Per tape:</b> a tape selector, level and pan knobs, an activity bar</li>
+<li><b>Tape character:</b> wow &amp; flutter, saturation, tuning</li>
+<li><b>Output:</b> master level and meter</li>
+<li>Velocity-sensitive; sustain pedal compatible</li>
+</ul></div>
+<div class="panel c3"><h2>Controls</h2><ul>
+<li>Click a tape name for a menu, or use the arrows (the display arrows step all three tapes)</li>
+<li>Drag a knob; <b>double-click</b> (or Ctrl+click) resets it</li>
+<li>Tape sets include 8 Choir, Bassoon, Cello, Church Organ, CombinedChoir, GC3Brass, ItalianAccordion, M300A, M300B, Mixed Brass B, MkII Combined Brass, MkIIBrass, MkIIFlute, MKIIViolins, Orchestra, StringSection, StringSession, Tenor Sax, Trombone &hellip;</li>
+<li>Hardware faders 1&ndash;3 set the tape levels, fader 4 the master (see <a href="controllers.html">Controllers</a>)</li>
+</ul></div>
+</div>
+<h2 class="sec">Presets from the README</h2>
+<div class="table-scroll"><table>
+<tr><th>Sound</th><th>Tape 1</th><th>Tape 2</th><th>Tape 3</th><th>Result</th></tr>
+<tr><td>Classic prog-rock (YES style)</td><td>String Section 100%</td><td>M300A Violins 60%</td><td>Combined Choir 40%</td><td>Lush orchestral pad</td></tr>
+<tr><td>Orchestral brass</td><td>GC3 Brass 100%</td><td>Woodwind2 70%</td><td>String Section 40%</td><td>Bright brass with orchestral undertones</td></tr>
+<tr><td>Ethereal flute</td><td>MKII Flute 100%</td><td>MKII Flute 80%, pan left</td><td>8 Choir 50%, pan right</td><td>Floating, atmospheric</td></tr>
+</table></div>
+<p style="color:var(--dim);font-size:.9rem">These are recipes for the three tape slots (the README suggests reverb on the master for the first and third).</p>
+<div class="grid">
+<div class="panel c4"><h2>MIDI &amp; track setup</h2>
+<ol class="steps"><li>Create a track, add <code>416-Mellotron</code> (FX &rarr; Add).</li>
+<li>Put a MIDI item on it, or arm it and play a keyboard. One MIDI channel is enough &ndash; all three tapes play every note.</li>
+<li>Try the demo: <code>Mellotron\projects\Mellotron_Demo.rpp</code>.</li></ol>
+<p>The samples are read from <code>Data\DecenTron</code> (a folder junction to the repository's <code>Mellotron\samples\DecenTron</code>).</p></div>
+<div class="panel c3"><h2>Install</h2>
+<p>All instruments at once, from the repository root:</p>
+<pre><code>powershell -ExecutionPolicy Bypass -File .\Install-All.ps1</code></pre>
+<p>Or just this one:</p>
+<pre><code>powershell -ExecutionPolicy Bypass -File .\Mellotron\Install-Mellotron.ps1</code></pre>
+
+<p>The script copies the plugin into REAPER's <code>Effects</code> folder and links the samples / maps into <code>Data</code> (folder junctions, nothing big is copied). Restart REAPER or re-scan JS plugins, then <b>FX &rarr; Add</b>. Every instrument is listed with the prefix <code>416-</code> (type <code>416</code> in the FX browser).</p>
+</div>
+</div>
+<div class="note"><b>Samples:</b> the DecenTron library is by <a href="https://www.decentsamples.com/">Decent Samples</a> and keeps its own license. Check its terms before redistributing the sample folder.</div>
+</main>
+<footer><div class="wrap">
+  Reaper Instruments &middot; JSFX instruments for REAPER &middot;
+  <a href="https://github.com/assaf416/reaper-instruments">source on GitHub</a> &middot; <a href="index.html">all instruments</a><br>
+  Third-party sample libraries keep their own licenses (see each instrument's CREDITS / README).
+</div></footer>
+</body>
+</html>

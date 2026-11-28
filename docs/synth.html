@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Retro Synth - Reaper Instruments</title>
+<meta name="description" content="16-voice analog-style polysynth with 34 presets, a JSFX for REAPER.">
+<link rel="stylesheet" href="style.css">
+<style>:root { --accent: #f0628a; }</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html"><b>416</b> Reaper Instruments</a>
+  <nav aria-label="Instruments">
+      <a href="index.html">Home</a>
+      <a href="mellotron.html">Mellotron</a>
+      <a href="piano.html">Piano</a>
+      <a href="drums.html">Drums</a>
+      <a href="guitar.html">Guitar</a>
+      <a href="organ.html">Organ</a>
+      <a href="synth.html" class="on">Synth</a>
+      <a href="generalmidi.html">General MIDI</a>
+      <a href="guitar-rig.html">Guitar Rig</a>
+      <a href="bass-rig.html">Bass Rig</a>
+      <a href="controllers.html">Controllers</a>
+      <a href="music-tools.html">Music Tools</a>
+  </nav>
+</div></header>
+<main class="wrap">
+<section class="hero">
+  <h1>Retro Synth</h1>
+  <p class="tag">A 16-voice analog-style polysynth (pure synthesis) with a bank of 34 presets for 70s and 80s pads, leads and basses.</p>
+  <span class="lcd">16 voices &middot; ladder filter &middot; 34 presets</span>
+  <figure class="shot"><div class="shot-scroll"><img src="img/synth.png" alt="Retro Synth plugin window in REAPER"></div><figcaption>The Retro Synth window: oscillators, filter, two envelopes, LFO, play, chorus, delay, reverb and drive, with the preset display at the top.</figcaption></figure>
+</section><div class="btns">
+  <a class="btn primary" href="https://github.com/assaf416/reaper-instruments/blob/master/Synth/README.md">README on GitHub</a>
+  <a class="btn" href="https://github.com/assaf416/reaper-instruments/tree/master/Synth">Browse the folder</a>
+  <a class="btn" href="index.html">&larr; All instruments</a>
+</div><div class="grid">
+<div class="panel"><h2>Sound engine</h2><ul>
+<li><b>Oscillators:</b> two, each saw / pulse (PWM) / triangle / sine, band-limited (PolyBLEP); octave and detune; sub oscillator and noise; 1&ndash;4 unison voices with spread</li>
+<li><b>Filter:</b> 4-pole resonant ladder low-pass with envelope amount, key tracking and LFO</li>
+<li><b>Envelopes:</b> two ADSRs (amp and filter), 1 ms to 8 s</li>
+<li><b>LFO</b> to pitch (also on the mod wheel), filter and pulse width</li>
+<li><b>Play:</b> glide, mono / legato, pitch bend &plusmn;2, mod wheel (CC1), sustain (CC64), program change selects a preset</li>
+<li><b>Effects:</b> stereo chorus, ping-pong delay, reverb, drive</li></ul></div>
+<div class="panel c2"><h2>The UI</h2>
+<p>Round knobs with coloured value arcs in dark panels (OSCILLATORS, FILTER, AMP ENVELOPE, FILTER ENVELOPE, LFO, PLAY, CHORUS, DELAY, REVERB, DRIVE).</p>
+<ul><li>Click the preset display to browse (PADS / LEADS / BASS / KEYS and FX) or use its arrows</li>
+<li>Drag a knob up or down (Shift = fine), use the mouse wheel, or double-click / Ctrl+click to reset it to the Init value</li>
+<li>The wave boxes and MONO switch toggle on click</li></ul></div>
+<div class="panel wide c3"><h2>Presets</h2>
+<div class="table-scroll"><table>
+<tr><th>Group</th><th>Presets</th></tr>
+<tr><td>Pads</td><td>Genesis Strings, Banks Pad, Floyd Wash, Wright Pad, Duran Pad, Marillion Pad, Jarre Sweep, Oxygene Pad, Warm Prophet, Choir Pad, Glass Pad</td></tr>
+<tr><td>Leads</td><td>Moore Lead, Genesis Solo, Marillion Lead, Jarre Lead, Prog Mono Lead, Duran Lead, Brass Lead</td></tr>
+<tr><td>Bass</td><td>Duran Bass, Moog Bass, Sub Bass, Sequence Bass, Rubber Bass, Floyd Bass</td></tr>
+<tr><td>Keys &amp; FX</td><td>Jupiter Brass, Poly Brass, String Machine, Pluck Arp, Bell Keys, Pulse Clav, Pulse Pluck, VCS3 Sweep, Wind FX, Init Saw</td></tr>
+</table></div>
+<p>The names say which artist / era a sound is <b>inspired by</b>. They are original patch designs that aim at the character of those sounds &ndash; not copies of any artist's patches, and they will not sound identical to the records. To make your own, search for <code>preset data</code> in <code>RetroSynth.jsfx</code>.</p></div>
+<div class="panel c4"><h2>MIDI &amp; track setup</h2>
+<ol class="steps"><li>Add <code>416-Synth</code> (Retro Synth) to a MIDI track.</li>
+<li>Send Program Change to switch presets from the track.</li>
+<li>Demo: <code>Synth\projects\Synth_Demo.rpp</code> &ndash; pad, bass, lead and arp on four tracks, each with a different preset.</li></ol>
+<p>Also the natural target for the <a href="music-tools.html">Solo Generator</a> (the demo uses a lead preset).</p></div>
+<div class="panel c3"><h2>Install</h2>
+<p>All instruments at once, from the repository root:</p>
+<pre><code>powershell -ExecutionPolicy Bypass -File .\Install-All.ps1</code></pre>
+<p>Or just this one:</p>
+<pre><code>powershell -ExecutionPolicy Bypass -File .\Synth\Install-Synth.ps1</code></pre>
+
+<p>The script copies the plugin into REAPER's <code>Effects</code> folder and links the samples / maps into <code>Data</code> (folder junctions, nothing big is copied). Restart REAPER or re-scan JS plugins, then <b>FX &rarr; Add</b>. Every instrument is listed with the prefix <code>416-</code> (type <code>416</code> in the FX browser).</p>
+</div>
+</div>
+</main>
+<footer><div class="wrap">
+  Reaper Instruments &middot; JSFX instruments for REAPER &middot;
+  <a href="https://github.com/assaf416/reaper-instruments">source on GitHub</a> &middot; <a href="index.html">all instruments</a><br>
+  Third-party sample libraries keep their own licenses (see each instrument's CREDITS / README).
+</div></footer>
+</body>
+</html>

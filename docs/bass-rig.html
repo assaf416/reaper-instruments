@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bass Rig - Reaper Instruments</title>
+<meta name="description" content="Tukan Bass Station S2 wired up as a bass rig for REAPER.">
+<link rel="stylesheet" href="style.css">
+<style>:root { --accent: #4fb8e8; }</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html"><b>416</b> Reaper Instruments</a>
+  <nav aria-label="Instruments">
+      <a href="index.html">Home</a>
+      <a href="mellotron.html">Mellotron</a>
+      <a href="piano.html">Piano</a>
+      <a href="drums.html">Drums</a>
+      <a href="guitar.html">Guitar</a>
+      <a href="organ.html">Organ</a>
+      <a href="synth.html">Synth</a>
+      <a href="generalmidi.html">General MIDI</a>
+      <a href="guitar-rig.html">Guitar Rig</a>
+      <a href="bass-rig.html" class="on">Bass Rig</a>
+      <a href="controllers.html">Controllers</a>
+      <a href="music-tools.html">Music Tools</a>
+  </nav>
+</div></header>
+<main class="wrap">
+<section class="hero">
+  <h1>Bass Rig</h1>
+  <p class="tag">Tukan Studios' <i>Bass Station S2</i> &ndash; bass amp, cabinet, gate and modulation for any bass track or DI signal: installer, FX chain and demo.</p>
+  <span class="lcd">bass amp &middot; cabinets &middot; gate</span>
+  <figure class="shot"><div class="shot-scroll"><img src="img/bass-rig.png" alt="Bass Rig plugin window in REAPER"></div><figcaption>The Tukan Bass Station S2 window as it appears in REAPER (plugin by Tukan Studios; not part of this repository).</figcaption></figure>
+</section><div class="btns">
+  <a class="btn primary" href="https://github.com/assaf416/reaper-instruments/blob/master/BassRig/README.md">README on GitHub</a>
+  <a class="btn" href="https://github.com/assaf416/reaper-instruments/tree/master/BassRig">Browse the folder</a>
+  <a class="btn" href="index.html">&larr; All instruments</a>
+</div><div class="note"><b>You need the plugin yourself.</b> Tukan Studios' repository does not declare a license, so the plugin files are <b>not redistributed</b>. The installer uses your own ReaPack install of the Tukan package (or <code>vendor\</code> from <code>Build-BassRig-Assets.ps1</code>).</div>
+<div class="grid">
+<div class="panel"><h2>What it is</h2>
+<p>The bass counterpart of the <a href="guitar-rig.html">Guitar Rig</a>: a bass amp, cabinet and effects chain with its own graphic UI.</p>
+<ul><li>Input order, pre-gain, input compressor, output and a noise <b>gate</b> (threshold / release)</li>
+<li>Bass / Mid / Treble / Bright tone controls</li>
+<li>Amps, cabinets, mics and mic position</li>
+<li>Chorus, flanger and more modulation; saturation / drive stages</li></ul></div>
+<div class="panel c4"><h2>MIDI &amp; track setup</h2>
+<p>There is no bass instrument in this repository, so for real use put the rig on a recorded bass or DI track.</p>
+<ol class="steps"><li>In REAPER: <b>FX &rarr; chain menu &rarr; Bass Rig</b>, or add <i>Bass Station S2 (Tukan)</i> on any bass track.</li>
+<li>Demo: <code>BassRig\projects\BassRig_Demo.rpp</code> plays a bass line on the low notes of the Guitar sampler (Strat, no chorus or delay) through the rig &ndash; install the Guitar first to hear it.</li></ol>
+<p>Hardware: fader 4 chooses the effect and knobs 1&ndash;4 set its parameters (<a href="controllers.html">Controllers</a>).</p></div>
+<div class="panel c3"><h2>Install</h2>
+<p>All instruments at once, from the repository root:</p>
+<pre><code>powershell -ExecutionPolicy Bypass -File .\Install-All.ps1</code></pre>
+<p>Or just this one:</p>
+<pre><code>powershell -ExecutionPolicy Bypass -File .\BassRig\Install-BassRig.ps1</code></pre>
+<p>The plugin goes into <code>REAPER\Effects\BassRig\</code> (your ReaPack-managed <code>Effects\Tukan</code> and the Guitar Rig folder are never touched) plus an FX chain <b>Bass Rig</b>. Get the Tukan package via ReaPack first (see <a href="guitar-rig.html">Guitar Rig</a>); <code>manifest.txt</code> lists the 90 files needed.</p>
+<p>The script copies the plugin into REAPER's <code>Effects</code> folder and links the samples / maps into <code>Data</code> (folder junctions, nothing big is copied). Restart REAPER or re-scan JS plugins, then <b>FX &rarr; Add</b>. Every instrument is listed with the prefix <code>416-</code> (type <code>416</code> in the FX browser).</p>
+</div>
+</div>
+<div class="note"><b>Known gap:</b> the plugin declares 70 files (full-length cabinet impulse responses and one image) that are not present in the author's ReaPack install &ndash; only placeholders. This is a separate copy of the shared Tukan libraries (about 30 MB) so the two rigs stay independent.</div>
+</main>
+<footer><div class="wrap">
+  Reaper Instruments &middot; JSFX instruments for REAPER &middot;
+  <a href="https://github.com/assaf416/reaper-instruments">source on GitHub</a> &middot; <a href="index.html">all instruments</a><br>
+  Third-party sample libraries keep their own licenses (see each instrument's CREDITS / README).
+</div></footer>
+</body>
+</html>

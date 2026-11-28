@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drums - Reaper Instruments</title>
+<meta name="description" content="Five velocity-layered drum kits with mixer, reverb and MIDI map for e-drums, a JSFX for REAPER.">
+<link rel="stylesheet" href="style.css">
+<style>:root { --accent: #ef5b4a; }</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html"><b>416</b> Reaper Instruments</a>
+  <nav aria-label="Instruments">
+      <a href="index.html">Home</a>
+      <a href="mellotron.html">Mellotron</a>
+      <a href="piano.html">Piano</a>
+      <a href="drums.html" class="on">Drums</a>
+      <a href="guitar.html">Guitar</a>
+      <a href="organ.html">Organ</a>
+      <a href="synth.html">Synth</a>
+      <a href="generalmidi.html">General MIDI</a>
+      <a href="guitar-rig.html">Guitar Rig</a>
+      <a href="bass-rig.html">Bass Rig</a>
+      <a href="controllers.html">Controllers</a>
+      <a href="music-tools.html">Music Tools</a>
+  </nav>
+</div></header>
+<main class="wrap">
+<section class="hero">
+  <h1>Drums</h1>
+  <p class="tag">Five drum kits with velocity layers, a 7-channel mixer, reverb and a MIDI map editor for electronic drum kits.</p>
+  <span class="lcd">5 kits &middot; mixer &middot; e-drum map</span>
+  <figure class="shot"><div class="shot-scroll"><img src="img/drums.png" alt="Drums plugin window in REAPER"></div><figcaption>The Drums plugin, MIXER tab: seven channel strips with level, pan, mute and meter, plus a master strip and reverb.</figcaption></figure>
+</section><div class="btns">
+  <a class="btn primary" href="https://github.com/assaf416/reaper-instruments/blob/master/Drums/README.md">README on GitHub</a>
+  <a class="btn" href="https://github.com/assaf416/reaper-instruments/tree/master/Drums">Browse the folder</a>
+  <a class="btn" href="index.html">&larr; All instruments</a>
+</div><div class="grid">
+<div class="panel"><h2>What it is</h2>
+<p>A sampled drum instrument built from the AVL Drumkits (via REAPER's "DSP to JSFX" collection) with a mixer and a MIDI map editor, so an e-drum module (Millenium MPS-850, Roland TD series, &hellip;) can be matched to every kit.</p></div>
+<div class="panel c2"><h2>Features</h2><ul>
+<li><b>MIXER tab</b> &ndash; 7 strips (Kick, Snare, Hi-Hat, Tom, Floor, Cymbals, Perc) with round level and pan knobs, mute and meter; master strip; reverb mix / room / damping</li>
+<li><b>MIDI MAP tab</b> &ndash; note map with <b>Learn</b>, <code>-</code>/<code>+</code> nudge, <b>E-kit GM preset</b>, Default and Clear; CC map (master volume CC7, reverb mix CC91, hi-hat pedal CC4); MIDI monitor</li>
+<li>Every kit keeps its own note and CC map, saved with the project</li>
+<li>Hi-hats and cymbals choke each other</li></ul></div>
+<div class="panel wide c3"><h2>Kits</h2>
+<div class="table-scroll"><table>
+<tr><th>Kit</th><th>Based on</th><th>Pieces</th><th>Notes</th></tr>
+<tr><td>Captain's Kit</td><td>AVL "Black Pearl" 4-piece</td><td>26 (notes 36&ndash;61)</td><td>5 velocity layers, hi-hat and cymbal chokes</td></tr>
+<tr><td>Led Head</td><td>AVL "Red Zeppelin" 4-piece</td><td>26 (notes 36&ndash;61)</td><td>5 velocity layers</td></tr>
+<tr><td>Goldibops</td><td>AVL "Blonde Bop" (sticks)</td><td>27 (notes 35&ndash;61)</td><td>5 velocity layers</td></tr>
+<tr><td>Goldibops Hot Rods</td><td>AVL "Blonde Bop" (hot rods)</td><td>27 (notes 35&ndash;61)</td><td>5 velocity layers</td></tr>
+<tr><td>Busk Stop</td><td>AVL "Buskman's Holiday"</td><td>21 (notes 35&ndash;55)</td><td>hand percussion, 10 velocity layers</td></tr>
+</table></div></div>
+<div class="panel c4"><h2>MIDI &amp; track setup</h2>
+<ol class="steps"><li>Add <code>416-Drums</code> to a track and play or draw notes (kick 36, snare 38, hi-hat 42 &hellip;).</li>
+<li>For an electronic kit: load a kit, open <b>MIDI MAP</b>, press <b>E-kit GM preset</b>, then use <b>Learn</b> on any pad that sends a different note.</li>
+<li>Demo project: <code>Drums\projects\Drums_Demo.rpp</code> (rock groove + fill).</li></ol>
+<p>Kits are loaded into memory when selected &ndash; a few seconds for the big ones. Hardware pads send on MIDI channel 10 (<a href="controllers.html">Controllers</a>).</p></div>
+<div class="panel c3"><h2>Install</h2>
+<p>All instruments at once, from the repository root:</p>
+<pre><code>powershell -ExecutionPolicy Bypass -File .\Install-All.ps1</code></pre>
+<p>Or just this one:</p>
+<pre><code>powershell -ExecutionPolicy Bypass -File .\Drums\Install-Drums.ps1</code></pre>
+
+<p>The script copies the plugin into REAPER's <code>Effects</code> folder and links the samples / maps into <code>Data</code> (folder junctions, nothing big is copied). Restart REAPER or re-scan JS plugins, then <b>FX &rarr; Add</b>. Every instrument is listed with the prefix <code>416-</code> (type <code>416</code> in the FX browser).</p>
+</div>
+</div>
+<div class="note"><b>Credits:</b> AVL Drumkits, CC-BY-SA 3.0 (Glen MacArthur) &ndash; see <a href="https://github.com/assaf416/reaper-instruments/blob/master/Drums/CREDITS.md">CREDITS.md</a>.</div>
+</main>
+<footer><div class="wrap">
+  Reaper Instruments &middot; JSFX instruments for REAPER &middot;
+  <a href="https://github.com/assaf416/reaper-instruments">source on GitHub</a> &middot; <a href="index.html">all instruments</a><br>
+  Third-party sample libraries keep their own licenses (see each instrument's CREDITS / README).
+</div></footer>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Organ - Reaper Instruments</title>
+<meta name="description" content="Tonewheel organ with Leslie and a bank of 20 presets, JSFX for REAPER.">
+<link rel="stylesheet" href="style.css">
+<style>:root { --accent: #c58bf0; }</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html"><b>416</b> Reaper Instruments</a>
+  <nav aria-label="Instruments">
+      <a href="index.html">Home</a>
+      <a href="mellotron.html">Mellotron</a>
+      <a href="piano.html">Piano</a>
+      <a href="drums.html">Drums</a>
+      <a href="guitar.html">Guitar</a>
+      <a href="organ.html" class="on">Organ</a>
+      <a href="synth.html">Synth</a>
+      <a href="generalmidi.html">General MIDI</a>
+      <a href="guitar-rig.html">Guitar Rig</a>
+      <a href="bass-rig.html">Bass Rig</a>
+      <a href="controllers.html">Controllers</a>
+      <a href="music-tools.html">Music Tools</a>
+  </nav>
+</div></header>
+<main class="wrap">
+<section class="hero">
+  <h1>Organ</h1>
+  <p class="tag">A tonewheel (Hammond-style) organ with rotary speaker: a single-manual edition with 20 preset buttons, plus the original Lord of the Rinks.</p>
+  <span class="lcd">tonewheel &middot; Leslie &middot; 20 presets</span>
+  <figure class="shot"><div class="shot-scroll"><img src="img/organ.png" alt="Organ plugin window in REAPER"></div><figcaption>The single-manual Organ edition: nine drawbars, preset buttons, percussion, vibrato / chorus, Leslie, overdrive and reverb.</figcaption></figure>
+</section><div class="btns">
+  <a class="btn primary" href="https://github.com/assaf416/reaper-instruments/blob/master/Organ/README.md">README on GitHub</a>
+  <a class="btn" href="https://github.com/assaf416/reaper-instruments/tree/master/Organ">Browse the folder</a>
+  <a class="btn" href="index.html">&larr; All instruments</a>
+</div><div class="grid">
+<div class="panel"><h2>What it is</h2>
+<p>Two JSFX organs, pure synthesis (no samples):</p>
+<ul><li><b>Lord of the Rinks</b> by chmaha (a port of setBfree), included <i>unmodified</i> in <code>original/</code>: upper and lower manuals, pedals, the 128 setBfree programs.</li>
+<li><b>Single-manual edition</b> (<code>OrganSingle.jsfx</code>, shown here) with your own preset bank.</li></ul></div>
+<div class="panel c2"><h2>Single-manual edition</h2><ul>
+<li>One keyboard (upper manual, C2&ndash;C7); click a key to play, keys light up for MIDI</li>
+<li>Notes on <b>every MIDI channel</b> play the upper manual, so any keyboard just works</li>
+<li>One drawbar group (9 drawbars)</li>
+<li><b>20 preset buttons</b> next to the drawbars: each sets drawbars, percussion, vibrato/chorus scanner, Leslie, overdrive and reverb</li>
+<li>Percussion, vibrato/chorus, overdrive, reverb, Leslie with a DETAILS page, SETTINGS page (tone generator, tuning, transpose), STORE (your own programs 111&ndash;128, saved with the project), MIDI learn (right-click a control)</li></ul></div>
+<div class="panel wide c3"><h2>The preset bank</h2>
+<div class="table-scroll"><table>
+<tr><th>#</th><th>Preset</th><th>Drawbars</th><th>#</th><th>Preset</th><th>Drawbars</th></tr>
+<tr><td>1</td><td>Jimmy Smith</td><td>888000000</td><td>11</td><td>Funk Stab</td><td>008808000</td></tr>
+<tr><td>2</td><td>Green Onions</td><td>888800000</td><td>12</td><td>Reggae Skank</td><td>008600000</td></tr>
+<tr><td>3</td><td>Gospel</td><td>888000008</td><td>13</td><td>Warm Pad</td><td>606500000</td></tr>
+<tr><td>4</td><td>Procol Harum</td><td>808800000</td><td>14</td><td>Reedy Lead</td><td>008686840</td></tr>
+<tr><td>5</td><td>Deep Purple</td><td>888800000</td><td>15</td><td>Whistler</td><td>008000008</td></tr>
+<tr><td>6</td><td>Emerson Growl</td><td>888888000</td><td>16</td><td>Low Down</td><td>808000000</td></tr>
+<tr><td>7</td><td>Full Organ</td><td>888888888</td><td>17</td><td>Clean Drawbars</td><td>888000000</td></tr>
+<tr><td>8</td><td>Ballad Flutes</td><td>008400000</td><td>18</td><td>Rotary Dream</td><td>808080000</td></tr>
+<tr><td>9</td><td>Church Plenum</td><td>648755322</td><td>19</td><td>Smokey</td><td>868500000</td></tr>
+<tr><td>10</td><td>Jazz 88</td><td>880000000</td><td>20</td><td>Wall of Sound</td><td>888888888</td></tr>
+</table></div>
+<p>Open <code>OrganSingle.jsfx</code> and search for <code>CUSTOM PRESET BANK</code> to edit, add (up to 110) or reorder presets; the first 20 get on-screen buttons. Re-run <code>Install-Organ.ps1</code> after editing.</p></div>
+<div class="panel c4"><h2>MIDI &amp; track setup</h2>
+<ol class="steps"><li>Add <i>Tonewheel Organ &ndash; Single Manual</i> (<code>416-Organ</code>) or <i>Lord of the Rinks</i> to a track.</li>
+<li>Play any MIDI channel. Program change <i>n</i> selects preset <i>n+1</i>.</li>
+<li>The mod wheel (CC1) switches the Leslie slow / fast (<a href="controllers.html">Controllers</a>).</li>
+<li>Demo: <code>Organ\projects\Organ_Demo.rpp</code>.</li></ol></div>
+<div class="panel c3"><h2>Install</h2>
+<p>All instruments at once, from the repository root:</p>
+<pre><code>powershell -ExecutionPolicy Bypass -File .\Install-All.ps1</code></pre>
+<p>Or just this one:</p>
+<pre><code>powershell -ExecutionPolicy Bypass -File .\Organ\Install-Organ.ps1</code></pre>
+
+<p>The script copies the plugin into REAPER's <code>Effects</code> folder and links the samples / maps into <code>Data</code> (folder junctions, nothing big is copied). Restart REAPER or re-scan JS plugins, then <b>FX &rarr; Add</b>. Every instrument is listed with the prefix <code>416-</code> (type <code>416</code> in the FX browser).</p>
+</div>
+</div>
+<div class="note"><b>Credits:</b> Lord of the Rinks by chmaha, derived from setBfree (GPLv2+). See <a href="https://github.com/assaf416/reaper-instruments/blob/master/Organ/CREDITS.md">CREDITS.md</a>.</div>
+</main>
+<footer><div class="wrap">
+  Reaper Instruments &middot; JSFX instruments for REAPER &middot;
+  <a href="https://github.com/assaf416/reaper-instruments">source on GitHub</a> &middot; <a href="index.html">all instruments</a><br>
+  Third-party sample libraries keep their own licenses (see each instrument's CREDITS / README).
+</div></footer>
+</body>
+</html>

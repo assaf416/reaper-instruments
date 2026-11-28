@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Controllers - Reaper Instruments</title>
+<meta name="description" content="One shared hardware controller map for all Reaper Instruments, built for the M-Audio Oxygen Pro Mini.">
+<link rel="stylesheet" href="style.css">
+<style>:root { --accent: #6aa0f0; }</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html"><b>416</b> Reaper Instruments</a>
+  <nav aria-label="Instruments">
+      <a href="index.html">Home</a>
+      <a href="mellotron.html">Mellotron</a>
+      <a href="piano.html">Piano</a>
+      <a href="drums.html">Drums</a>
+      <a href="guitar.html">Guitar</a>
+      <a href="organ.html">Organ</a>
+      <a href="synth.html">Synth</a>
+      <a href="generalmidi.html">General MIDI</a>
+      <a href="guitar-rig.html">Guitar Rig</a>
+      <a href="bass-rig.html">Bass Rig</a>
+      <a href="controllers.html" class="on">Controllers</a>
+      <a href="music-tools.html">Music Tools</a>
+  </nav>
+</div></header>
+<main class="wrap">
+<section class="hero">
+  <h1>Controllers</h1>
+  <p class="tag">All instruments read the same hardware controller map, so a keyboard works the same everywhere. Built for the M-Audio Oxygen Pro Mini; other keyboards work by editing the map.</p>
+  <span class="lcd">one map &middot; every instrument</span>
+</section>
+<div class="btns">
+  <a class="btn primary" href="https://github.com/assaf416/reaper-instruments/blob/master/Controllers/README.md">README on GitHub</a>
+  <a class="btn" href="https://github.com/assaf416/reaper-instruments/tree/master/Controllers">Browse the folder</a>
+  <a class="btn" href="index.html">&larr; All instruments</a>
+</div>
+<div class="note"><b>No plugin window:</b> the controller map is a shared include (<code>RIControllers.jsfx-inc</code>) used by all the instruments, so there is no window to screenshot. The table below is what it does.</div>
+<div class="grid">
+<div class="panel wide"><h2>What each control does</h2>
+<div class="table-scroll"><table>
+<tr><th>Control</th><th>What it does</th></tr>
+<tr><td>Mod wheel (CC1)</td><td>Organ: Leslie slow (down) / fast (up)</td></tr>
+<tr><td>Faders 1&ndash;3</td><td>Mellotron: level of tape 1 / 2 / 3. Piano, Guitar, Drums, GeneralMIDI: fader 1 = volume</td></tr>
+<tr><td>Fader 4</td><td>Mellotron master. Guitar Rig / Bass Rig: <b>choose the effect</b> (Amp, Dist, Chorus, Flanger, Phaser, Tremolo or DI mix, Delay or Filter, Reverb or Compressor)</td></tr>
+<tr><td>Knobs 1&ndash;4</td><td>Guitar Rig / Bass Rig: the four parameters of the chosen effect (it is switched on). Other instruments: reverb / mix / tone</td></tr>
+<tr><td>Knobs 5&ndash;8</td><td>Guitar sampler: chorus mix, delay mix, delay time, feedback</td></tr>
+<tr><td>BANK &lt; / &gt; and main encoder</td><td>Previous / next preset in <b>every</b> instrument (Organ, Synth, Mellotron tape sets, Piano / Guitar / Drum kits, GeneralMIDI programs, rig presets)</td></tr>
+<tr><td>Pads</td><td>Send on MIDI channel 10 (drums). Instruments other than Drums ignore channel 10</td></tr>
+</table></div></div>
+<div class="panel c4"><h2>MIDI &amp; track setup</h2>
+<ol class="steps"><li>Run <code>Install-Controllers.ps1</code> (done by <code>Install-All.ps1</code>): it installs <code>RIControllers.jsfx-inc</code> and <code>Data\Controllers\controllers.txt</code>.</li>
+<li>The CC numbers in <code>controllers.txt</code> are placeholders until you run <b><code>Learn-Controller.ps1</code></b> in a terminal: it asks you to move each control once and writes the real numbers (close REAPER first if the device is busy). Or edit the first line of the file by hand.</li>
+<li>Rigs: <code>GuitarRig\Install-GuitarRig.ps1</code> / <code>BassRig\Install-BassRig.ps1</code> run <code>Patch-Rig.ps1</code>, which adds the controller code to the <i>local</i> copy of the Tukan plugin (never to the repository).</li></ol>
+<p>The Oxygen Pro Mini's CC numbers are set by its Preset Editor, which is why they are learned rather than fixed. nanoKONTROL2 factory CCs: sliders 0&ndash;7, knobs 16&ndash;23.</p></div>
+<div class="panel c3"><h2>Install</h2>
+<pre><code>powershell -ExecutionPolicy Bypass -File .\Controllers\Install-Controllers.ps1</code></pre>
+<p>or all at once with <code>Install-All.ps1</code>. To learn your device:</p>
+<pre><code>powershell -ExecutionPolicy Bypass -File .\Controllers\Learn-Controller.ps1</code></pre></div>
+<div class="panel c2"><h2>Keyboard split (Tilr's MIDI tools)</h2>
+<p><code>Install-TilrMidiTools.ps1</code> downloads <b>MIDI Keyvel Filter</b> and <b>GFX MIDI Filter</b> by tilr (from its ReaPack index) into <code>Effects\Tilr\</code> &ndash; third-party, not part of this repository.</p>
+<p><code>projects\Oxygen_Split_Demo.rpp</code> uses the Keyvel filter as a key-range splitter in front of each instrument: bass on the low keys (Guitar sampler + Bass Rig), organ in the middle, piano on top, Drums on the pads (channel 10). All four tracks are armed; set each track's record input to the Oxygen (Drums: channel 10 only).</p></div>
+<div class="panel c5"><h2>Rig presets</h2>
+<p>The patched Guitar Station S2 holds 37 presets (its 29 factory presets plus 8 more). A Program Change message (0&ndash;36) selects one; BANK &lt; / &gt; and the encoder step through them. The <a href="guitar.html">Guitar</a> instrument's window sends those messages.</p></div>
+</div>
+<div class="note"><b>Not in the repository:</b> the <code>manuals\</code> folder (manufacturers' PDFs for the Oxygen Pro Mini, MPS-850, nanoKONTROL2) is not committed.</div>
+</main>
+<footer><div class="wrap">
+  Reaper Instruments &middot; JSFX instruments for REAPER &middot;
+  <a href="https://github.com/assaf416/reaper-instruments">source on GitHub</a> &middot; <a href="index.html">all instruments</a><br>
+  Third-party sample libraries keep their own licenses (see each instrument's CREDITS / README).
+</div></footer>
+</body>
+</html>

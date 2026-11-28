@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guitar - Reaper Instruments</title>
+<meta name="description" content="Three sampled electric guitars with chorus, delay and a rig remote panel, a JSFX for REAPER.">
+<link rel="stylesheet" href="style.css">
+<style>:root { --accent: #f0a030; }</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html"><b>416</b> Reaper Instruments</a>
+  <nav aria-label="Instruments">
+      <a href="index.html">Home</a>
+      <a href="mellotron.html">Mellotron</a>
+      <a href="piano.html">Piano</a>
+      <a href="drums.html">Drums</a>
+      <a href="guitar.html" class="on">Guitar</a>
+      <a href="organ.html">Organ</a>
+      <a href="synth.html">Synth</a>
+      <a href="generalmidi.html">General MIDI</a>
+      <a href="guitar-rig.html">Guitar Rig</a>
+      <a href="bass-rig.html">Bass Rig</a>
+      <a href="controllers.html">Controllers</a>
+      <a href="music-tools.html">Music Tools</a>
+  </nav>
+</div></header>
+<main class="wrap">
+<section class="hero">
+  <h1>Guitar</h1>
+  <p class="tag">Three sampled electric guitars with a stereo chorus, a tempo-syncable ping-pong delay and a remote panel for the Tukan Guitar Station rig.</p>
+  <span class="lcd">3 guitars &middot; chorus &middot; delay &middot; rig remote</span>
+  <figure class="shot"><div class="shot-scroll"><img src="img/guitar.png" alt="Guitar plugin window in REAPER"></div><figcaption>The Guitar plugin: guitar cards, chorus / delay / output knobs and the RIG panel (here with the rig preset browser showing "Two of Us").</figcaption></figure>
+</section><div class="btns">
+  <a class="btn primary" href="https://github.com/assaf416/reaper-instruments/blob/master/Guitar/README.md">README on GitHub</a>
+  <a class="btn" href="https://github.com/assaf416/reaper-instruments/tree/master/Guitar">Browse the folder</a>
+  <a class="btn" href="index.html">&larr; All instruments</a>
+</div><div class="grid">
+<div class="panel"><h2>What it is</h2>
+<p>Electric guitars from the Decent Sampler library, played from sample maps. Each guitar plays the first 4.5&ndash;5 seconds of every note with a smooth fade; notes between the sampled keys are pitch-shifted.</p>
+<p>Signal order: guitar &rarr; chorus &rarr; delay &rarr; soft limiter.</p></div>
+<div class="panel c2"><h2>Guitars</h2>
+<div class="table-scroll"><table><tr><th>Guitar</th><th>Library</th><th>Layers</th></tr>
+<tr><td>62 Reissue Strat</td><td>62 Reissue Stratocaster</td><td>3 velocity layers</td></tr>
+<tr><td>ASAT Clean</td><td>ASAT Classic Variations &ndash; Clean</td><td>3 round-robins</td></tr>
+<tr><td>ASAT DI</td><td>ASAT Classic Variations &ndash; DI</td><td>3 round-robins</td></tr></table></div></div>
+<div class="panel c3"><h2>Controls</h2><ul>
+<li><b>Guitar cards</b> &ndash; click to load</li>
+<li><b>CHORUS</b> &ndash; mix, rate (0.1&ndash;5 Hz), depth; two modulated taps per channel</li>
+<li><b>DELAY</b> &ndash; mix, time (20&ndash;1200 ms), feedback, tone; <b>TEMPO SYNC</b> (1/16 &hellip; 1/2 from the host tempo) and <b>PING-PONG</b></li>
+<li><b>OUTPUT</b> &ndash; volume and meter; Ctrl+click resets a control</li></ul></div>
+<div class="panel c5"><h2>RIG remote panel</h2>
+<p>The RIG panel and the preset display remote-control the <b>Tukan Guitar Station S2</b> placed <i>after</i> this plugin in the same chain (use the <a href="guitar-rig.html">Guitar + Rig</a> FX chain). The display browses all 37 rig presets (29 factory + 8 from this repository), the eight effect cells pick Amp / Dist / Chorus / Flanger / Phaser / Tremolo / Delay / Reverb and the four knobs set that effect's parameters. It talks to the rig by MIDI, so the knobs show what the window last sent.</p></div>
+<div class="panel c4"><h2>MIDI &amp; track setup</h2>
+<ol class="steps"><li>Add <code>416-Guitar</code> to a MIDI track. The sampled guitar is plain audio out &ndash; with the rig installed, run the <b>Guitar + Rig</b> FX chain.</li>
+<li>Demo: <code>Guitar\projects\Guitar_Demo.rpp</code> (soft / medium / hard chords).</li></ol>
+<p>The Guitar sampler also plays the bass line in the Bass Rig demo, and is the instrument behind the <a href="music-tools.html">Riff Generator</a> demo.</p></div>
+<div class="panel c3"><h2>Install</h2>
+<p>All instruments at once, from the repository root:</p>
+<pre><code>powershell -ExecutionPolicy Bypass -File .\Install-All.ps1</code></pre>
+<p>Or just this one:</p>
+<pre><code>powershell -ExecutionPolicy Bypass -File .\Guitar\Install-Guitar.ps1</code></pre>
+
+<p>The script copies the plugin into REAPER's <code>Effects</code> folder and links the samples / maps into <code>Data</code> (folder junctions, nothing big is copied). Restart REAPER or re-scan JS plugins, then <b>FX &rarr; Add</b>. Every instrument is listed with the prefix <code>416-</code> (type <code>416</code> in the FX browser).</p>
+</div>
+</div>
+<div class="note"><b>Note:</b> the RIG panel only does something if the Tukan Guitar Station S2 follows the plugin (see <a href="guitar-rig.html">Guitar Rig</a>); the sampled guitar works without it. Run <code>GuitarRig\Install-GuitarRig.ps1</code> after updating so the local rig copy gets the presets and MIDI handling.</div>
+</main>
+<footer><div class="wrap">
+  Reaper Instruments &middot; JSFX instruments for REAPER &middot;
+  <a href="https://github.com/assaf416/reaper-instruments">source on GitHub</a> &middot; <a href="index.html">all instruments</a><br>
+  Third-party sample libraries keep their own licenses (see each instrument's CREDITS / README).
+</div></footer>
+</body>
+</html>
