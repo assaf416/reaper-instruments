@@ -2201,9 +2201,18 @@ function sy(y) ( oy + y * z; );
 function hit(x, y, w, h) ( mouse_x >= sx(x) && mouse_x < sx(x + w) && mouse_y >= sy(y) && mouse_y < sy(y + h); );
 function hitc(x, y, r) ( sqr(mouse_x - sx(x)) + sqr(mouse_y - sy(y)) <= sqr(r * z); );
 function font(n, sz, fl) (
-  n == 1 ? gfx_setfont(1, "Arial", (sz + 2) * z, fl) :
   n == 2 ? gfx_setfont(2, "Courier New", (sz + 2) * z, fl) :
-  gfx_setfont(3, "Georgia", (sz + 2) * z, fl);
+  gfx_setfont(1, "Arial", (sz + 2) * z, fl);
+);
+
+// accent colours of the panels (same palette as the other instruments)
+function acc(c) (
+  c == 0 ? ( ac_r = 0.96; ac_g = 0.62; ac_b = 0.18; ) :
+  c == 1 ? ( ac_r = 0.45; ac_g = 0.60; ac_b = 0.98; ) :
+  c == 2 ? ( ac_r = 0.36; ac_g = 0.82; ac_b = 0.50; ) :
+  c == 3 ? ( ac_r = 0.70; ac_g = 0.48; ac_b = 0.90; ) :
+  c == 4 ? ( ac_r = 0.94; ac_g = 0.36; ac_b = 0.42; ) :
+  ( ac_r = 0.30; ac_g = 0.78; ac_b = 0.85; );
 );
 function clamp01(x) ( max(0, min(1, x)); );
 
@@ -2211,13 +2220,7 @@ function text_c(str, cx, y) local(tw, th) ( gfx_measurestr(str, tw, th); gfx_x =
 function text_r(str, rx, y) local(tw, th) ( gfx_measurestr(str, tw, th); gfx_x = sx(rx) - tw; gfx_y = sy(y); gfx_drawstr(str); );
 function text_l(str, lx, y) ( gfx_x = sx(lx); gfx_y = sy(y); gfx_drawstr(str); );
 
-function glow_str(str, x, y, r, g, b) local(d) (
-  d = max(1, z);
-  gfx_set(r, g, b, 0.14);
-  gfx_x = x - d; gfx_y = y; gfx_drawstr(str);
-  gfx_x = x + d; gfx_y = y; gfx_drawstr(str);
-  gfx_x = x; gfx_y = y - d; gfx_drawstr(str);
-  gfx_x = x; gfx_y = y + d; gfx_drawstr(str);
+function glow_str(str, x, y, r, g, b) (
   gfx_set(r, g, b, 1);
   gfx_x = x; gfx_y = y; gfx_drawstr(str);
 );
@@ -2256,20 +2259,18 @@ function wood(x, y, w, h, dark) local(QX, QY, QW, QH, i, t, c, n) (
   );
 );
 
-function panel(x, y, w, h, title) local(tw, th) (
-  soft_shadow(x, y, w, h, 6, max(3, floor(5 * z)), 0.16);
-  gfx_set(0.075, 0.062, 0.052, 1);
-  rrect(x, y, w, h, 6);
-  gfx_gradrect(sx(x + 6), sy(y + 1), (w - 12) * z, 30 * z, 1, 0.9, 0.7, 0.04, 0, 0, 0, 0, 0, 0, 0, -0.04 / (30 * z));
-  gfx_set(1, 0.85, 0.6, 0.07);
-  gfx_line(sx(x + 6), sy(y) + 1, sx(x + w - 6), sy(y) + 1, 1);
-  font(3, 11, 'b');
-  gfx_measurestr(title, tw, th);
-  gfx_set(0.90, 0.80, 0.60, 0.95);
-  gfx_x = sx(x + 10); gfx_y = sy(y + 6);
+function panel(x, y, w, h, title, c) (
+  acc(c);
+  gfx_set(0.098, 0.106, 0.118, 1);
+  gfx_rect(sx(x), sy(y), w * z, h * z, 1);
+  gfx_set(0.16, 0.17, 0.19, 1);
+  gfx_rect(sx(x), sy(y), w * z, h * z, 0);
+  gfx_set(ac_r, ac_g, ac_b, 1);
+  gfx_rect(sx(x), sy(y), w * z, max(2, 2 * z), 1);
+  font(1, 10, 'b');
+  gfx_set(ac_r, ac_g, ac_b, 1);
+  gfx_x = sx(x + 8); gfx_y = sy(y + 8);
   gfx_drawstr(title);
-  gfx_set(0.90, 0.80, 0.60, 0.25);
-  gfx_rect(sx(x + 10) + tw + 8 * z, sy(y + 12), sx(x + w - 10) - (sx(x + 10) + tw + 8 * z), max(1, z), 1);
 );
 
 function set_sl(i, v) local(st) (
@@ -2422,7 +2423,7 @@ function tooltip(x, y, str) local(tw, th, bx, by, bw, bh) (
   gfx_measurestr(str, tw, th);
   bw = tw + 12 * z; bh = th + 6 * z;
   bx = max(2, min(gfx_w - bw - 2, sx(x) - bw * 0.5)); by = sy(y) - bh;
-  gfx_set(0.03, 0.025, 0.02, 0.93);
+  gfx_set(0.07, 0.075, 0.085, 0.96);
   gfx_rect(bx, by, bw, bh, 1);
   gfx_set(1.0, 0.62, 0.28, 0.8);
   gfx_rect(bx, by + bh - max(1, z), bw, max(1, z), 1);
@@ -2431,29 +2432,19 @@ function tooltip(x, y, str) local(tw, th, bx, by, bw, bh) (
   gfx_drawstr(str);
 );
 
-function vknob_body(x, y, r) local(QX, QY, QR, i, t, c) (
+function vknob_body(x, y, r) local(QX, QY, QR) (
   QX = sx(x); QY = sy(y); QR = r * z;
-  gfx_set(0, 0, 0, 0.5);
-  gfx_circle(QX + z, QY + 2.5 * z, QR + 4 * z, 1, 1);
-  i = 0;
-  loop(ceil(4 * z) + 1,
-    t = i / (ceil(4 * z) + 1);
-    gfx_set(0.55 + 0.35 * t, 0.56 + 0.35 * t, 0.58 + 0.35 * t, 1);
-    gfx_circle(QX, QY, QR + 4 * z - i, 1, 1);
-    i += 1;
-  );
-  gfx_set(0.25, 0.25, 0.27, 1);
-  gfx_circle(QX, QY, QR + 0.5 * z, 0, 1);
-  i = 0;
-  loop(ceil(QR),
-    t = i / ceil(QR);
-    c = 0.04 + 0.13 * t;
-    gfx_set(c, c * 0.95, c * 0.9, 1);
-    gfx_circle(QX - QR * 0.2 * t, QY - QR * 0.25 * t, QR * (1 - t * 0.9), 1, 1);
-    i += 1;
-  );
-  gfx_set(1, 1, 1, 0.12);
-  gfx_arc(QX, QY, QR - 1.5 * z, -1.9, 0.1, 1);
+  gfx_set(0.07, 0.075, 0.085, 1);
+  gfx_circle(QX, QY, QR, 1, 1);
+  gfx_set(0.20, 0.21, 0.24, 1);
+  gfx_circle(QX, QY, QR * 0.84, 1, 1);
+);
+
+function knob_arc(QX, QY, QR, a0, a1, a) local(rr) (
+  gfx_set(0.16, 0.17, 0.19, 1);
+  rr = QR; loop(5, gfx_arc(QX, QY, rr, a0, a1, 1); rr -= 0.5 * max(1, z); );
+  gfx_set(ac_r, ac_g, ac_b, 1);
+  a > a0 + 0.01 ? ( rr = QR; loop(5, gfx_arc(QX, QY, rr, a0, a, 1); rr -= 0.5 * max(1, z); ); );
 );
 
 function vknob(x, y, r, i, label, bip) local(pos, hov, nv, d, a, a0, a1, QX, QY, QR, k, v, fine) (
@@ -2479,41 +2470,34 @@ function vknob(x, y, r, i, label, bip) local(pos, hov, nv, d, a, a0, a1, QX, QY,
   pos = (slider(i) - slMin[i]) / (slMax[i] - slMin[i]);
   a0 = -2.35619; a1 = 2.35619;
   a = a0 + (a1 - a0) * clamp01(pos);
-  k = 0;
-  loop(11,
-    v = a0 + (a1 - a0) * k / 10;
-    gfx_set(0.9, 0.82, 0.62, (v <= a + 0.001) ? 0.85 : 0.25);
-    gfx_line(QX + sin(v) * (QR + 6 * z), QY - cos(v) * (QR + 6 * z), QX + sin(v) * (QR + 9 * z), QY - cos(v) * (QR + 9 * z), 1);
-    k += 1;
-  );
-  gfx_set(0.97, 0.95, 0.9, 1);
-  gfx_line(QX + sin(a) * QR * 0.25, QY - cos(a) * QR * 0.25, QX + sin(a) * QR * 0.9, QY - cos(a) * QR * 0.9, 1);
-  gfx_line(QX + sin(a) * QR * 0.25 + 0.8 * cos(a), QY - cos(a) * QR * 0.25 + 0.8 * sin(a), QX + sin(a) * QR * 0.9 + 0.8 * cos(a), QY - cos(a) * QR * 0.9 + 0.8 * sin(a), 1);
+  acc(bip);
+  knob_arc(QX, QY, QR + 5 * z, a0, a1, a);
+  gfx_set(0.96, 0.96, 0.96, 1);
+  gfx_line(QX + sin(a) * QR * 0.3, QY - cos(a) * QR * 0.3, QX + sin(a) * QR * 0.85, QY - cos(a) * QR * 0.85, 1);
   font(1, 9, 'b');
-  gfx_set(0.85, 0.77, 0.58, 1);
+  gfx_set(0.62, 0.62, 0.66, 1);
   text_c(label, x, y + r + 11);
+  fmt_sl(i, #kv);
+  font(1, 9.5, 'b');
+  gfx_set(0.95, 0.95, 0.95, 1);
+  text_c(#kv, x, y + r + 23);
   (hov || drag_i == i) ? ( hov_i = i; hov_x = x; hov_y = y - r - 10; );
 );
 
-function tablet(x, y, w, h, on, l1, l2) local(QX, QY, QW, QH, hov, t, tw, th) (
+function tablet(x, y, w, h, on, l1, l2) local(QX, QY, QW, QH, hov, t) (
   QX = sx(x); QY = sy(y); QW = w * z; QH = h * z;
   hov = hit(x, y, w, h);
-  gfx_set(0, 0, 0, 0.55);
-  rrect(x - 1.5, y - 1.5, w + 3, h + 3, 4);
-  on ? gfx_gradrect(QX, QY, QW, QH, 0.80, 0.76, 0.66, 1, 0, 0, 0, 0, 0.16 / QH, 0.16 / QH, 0.15 / QH, 0)
-     : gfx_gradrect(QX, QY, QW, QH, 0.98, 0.95, 0.86, 1, 0, 0, 0, 0, -0.20 / QH, -0.20 / QH, -0.20 / QH, 0);
-  on ? ( gfx_set(0, 0, 0, 0.22); gfx_rect(QX, QY, QW, 3 * z, 1); )
-     : ( gfx_set(0, 0, 0, 0.18); gfx_rect(QX, QY + QH - 4 * z, QW, 4 * z, 1); gfx_set(1, 1, 1, 0.5); gfx_rect(QX, QY, QW, max(1, z), 1); );
-  hov ? ( gfx_set(1, 1, 1, 0.08); gfx_rect(QX, QY, QW, QH, 1); );
-  gfx_set(0.10, 0.07, 0.05, 1);
-  t = y + h * (on ? 0.24 : 0.18);
+  on ? ( gfx_set(0.55, 0.33, 0.08, 1); gfx_rect(QX, QY, QW, QH, 1); gfx_set(0.70, 0.42, 0.10, 1); gfx_rect(QX, QY + QH * 0.5, QW, QH * 0.5, 1); )
+     : ( gfx_set(hov ? 0.13 : 0.09, hov ? 0.14 : 0.10, hov ? 0.16 : 0.115, 1); gfx_rect(QX, QY, QW, QH, 1); gfx_set(0.16, 0.17, 0.19, 1); gfx_rect(QX, QY, QW, QH, 0); );
+  t = y + h * 0.20;
   font(1, 6, 'b');
+  on ? gfx_set(1, 0.9, 0.7, 1) : gfx_set(0.62, 0.62, 0.66, 1);
   text_c(l1, x + w * 0.5, t);
-  font(3, 9, 'b');
-  text_c(l2, x + w * 0.5, t + 10);
-  gfx_set(1.0, 0.55, 0.18, on ? 1 : 0.12);
-  gfx_circle(QX + QW * 0.5, QY + QH - 9 * z, 2.5 * z, 1, 1);
-  on ? ( gfx_set(1.0, 0.55, 0.18, 0.25); gfx_circle(QX + QW * 0.5, QY + QH - 9 * z, 5 * z, 1, 1); );
+  font(1, 9, 'b');
+  on ? gfx_set(1, 1, 1, 1) : gfx_set(0.85, 0.85, 0.88, 1);
+  text_c(l2, x + w * 0.5, t + 12);
+  gfx_set(0.96, 0.62, 0.18, on ? 1 : 0.18);
+  gfx_circle(QX + QW * 0.5, QY + QH - 9 * z, 3 * z, 1, 1);
   ret = mouse_click && hov;
   ret ? mouse_click = 0;
   ret;
@@ -2522,14 +2506,12 @@ function tablet(x, y, w, h, on, l1, l2) local(QX, QY, QW, QH, hov, t, tw, th) (
 function arrow(x, y, w, h, dir) local(hov, QX, QY, QW, QH, cx, cy, s) (
   QX = sx(x); QY = sy(y); QW = w * z; QH = h * z;
   hov = hit(x, y, w, h);
-  gfx_set(0.02, 0.018, 0.015, 1);
-  gfx_rect(QX - z, QY - z, QW + 2 * z, QH + 2 * z, 1);
-  gfx_set(hov ? 0.20 : 0.13, hov ? 0.17 : 0.11, hov ? 0.13 : 0.09, 1);
+  gfx_set(hov ? 0.22 : 0.16, hov ? 0.23 : 0.17, hov ? 0.26 : 0.19, 1);
   gfx_rect(QX, QY, QW, QH, 1);
-  cx = QX + QW * 0.5; cy = QY + QH * 0.5; s = 6 * z;
-  gfx_set(1.0, 0.62, 0.28, hov ? 1 : 0.8);
-  dir < 0 ? gfx_triangle(cx + s * 0.55, cy - s, cx + s * 0.55, cy + s, cx - s * 0.65, cy)
-          : gfx_triangle(cx - s * 0.55, cy - s, cx - s * 0.55, cy + s, cx + s * 0.65, cy);
+  cx = QX + QW * 0.5; cy = QY + QH * 0.5; s = min(15 * z, QH * 0.4);
+  gfx_set(0.95, 0.5, 0.2, 1);
+  dir < 0 ? gfx_triangle(cx + s * 0.5, cy - s, cx + s * 0.5, cy + s, cx - s * 0.7, cy)
+          : gfx_triangle(cx - s * 0.5, cy - s, cx - s * 0.5, cy + s, cx + s * 0.7, cy);
   ret = mouse_click && hov;
   ret ? mouse_click = 0;
   ret;
@@ -2538,66 +2520,43 @@ function arrow(x, y, w, h, dir) local(hov, QX, QY, QW, QH, cx, cy, s) (
 function btn(x, y, w, h, label, lit) local(QX, QY, QW, QH, hov) (
   QX = sx(x); QY = sy(y); QW = w * z; QH = h * z;
   hov = hit(x, y, w, h);
-  gfx_set(0, 0, 0, 0.55);
-  rrect(x - 1, y - 1, w + 2, h + 2, 4);
-  gfx_gradrect(QX, QY, QW, QH, lit ? 0.55 : 0.20, lit ? 0.33 : 0.15, lit ? 0.14 : 0.11, 1, 0, 0, 0, 0, -0.1 / QH, -0.08 / QH, -0.06 / QH, 0);
-  hov ? ( gfx_set(1, 1, 1, 0.08); gfx_rect(QX, QY, QW, QH, 1); );
+  lit ? ( gfx_set(0.55, 0.33, 0.08, 1); gfx_rect(QX, QY, QW, QH, 1); gfx_set(0.70, 0.42, 0.10, 1); gfx_rect(QX, QY + QH * 0.5, QW, QH * 0.5, 1); )
+      : ( gfx_set(hov ? 0.17 : 0.13, hov ? 0.18 : 0.14, hov ? 0.20 : 0.16, 1); gfx_rect(QX, QY, QW, QH, 1); );
   font(1, 10, 'b');
-  gfx_set(0.96, 0.88, 0.72, 1);
+  lit ? gfx_set(1, 1, 1, 1) : gfx_set(0.88, 0.88, 0.90, 1);
   text_c(label, x + w * 0.5, y + h * 0.5 - 6);
   ret = mouse_click && hov;
   ret ? mouse_click = 0;
   ret;
 );
 
-function lever(x, y, i, label) local(v, pos, QX, QY, a, px, py, k, hov, lx) (
+function lever(x, y, i, label) local(v, sel, k, hov, lx, QX, QY) (
   v = i > 0 ? slider(i) : lever_get(i);
-  pos = v == 1 ? -1 : v == 0 ? 0 : 1;
-  font(1, 8.5, 'b');
+  sel = v == 1 ? 0 : v == 0 ? 1 : 2;
   k = 0;
   loop(3,
-    lx = x + (k - 1) * 28;
-    gfx_set(0.9, 0.82, 0.62, (k - 1) == pos ? 1 : 0.4);
-    text_c(k == 0 ? "SLOW" : k == 1 ? "STOP" : "FAST", lx, y - 34);
-    hov = hit(lx - 14, y - 36, 28, 50);
+    lx = x + (k - 1) * 30;
+    hov = hit(lx - 14, y - 34, 28, 30);
+    QX = sx(lx - 14); QY = sy(y - 34);
+    k == sel ? ( gfx_set(0.55, 0.33, 0.08, 1); gfx_rect(QX, QY, 27 * z, 30 * z, 1); gfx_set(0.70, 0.42, 0.10, 1); gfx_rect(QX, QY + 15 * z, 27 * z, 15 * z, 1); )
+             : ( gfx_set(hov ? 0.17 : 0.13, hov ? 0.18 : 0.14, hov ? 0.20 : 0.16, 1); gfx_rect(QX, QY, 27 * z, 30 * z, 1); );
+    font(1, 7, 'b');
+    k == sel ? gfx_set(1, 1, 1, 1) : gfx_set(0.62, 0.62, 0.66, 1);
+    text_c(k == 0 ? "SLOW" : k == 1 ? "STOP" : "FAST", lx - 0.5, y - 24);
     (mouse_click && hov) ? ( i > 0 ? tap_sl(i, k == 0 ? 1 : k == 1 ? 0 : 2) : lever_set(i, k == 0 ? 1 : k == 1 ? 0 : 2); mouse_click = 0; );
     k += 1;
   );
-  QX = sx(x); QY = sy(y);
-  gfx_set(0, 0, 0, 0.5);
-  gfx_circle(QX, QY + 2 * z, 10 * z, 1, 1);
-  gfx_set(0.62, 0.62, 0.64, 1);
-  gfx_circle(QX, QY, 9 * z, 1, 1);
-  gfx_set(0.85, 0.85, 0.87, 1);
-  gfx_circle(QX - 2 * z, QY - 2 * z, 5 * z, 1, 1);
-  a = pos * 0.62;
-  px = sin(a); py = -cos(a);
-  k = 0;
-  loop(ceil(4 * z),
-    gfx_set(0.72 + 0.05 * k, 0.72 + 0.05 * k, 0.75 + 0.05 * k, 1);
-    gfx_line(QX + (k - 1.5) * cos(a), QY + (k - 1.5) * sin(a), QX + px * 20 * z + (k - 1.5) * cos(a), QY + py * 20 * z + (k - 1.5) * sin(a), 1);
-    k += 1;
-  );
-  gfx_set(0.92, 0.92, 0.94, 1);
-  gfx_circle(QX + px * 21 * z, QY + py * 21 * z, 3.5 * z, 1, 1);
-  font(1, 9, 'b');
-  gfx_set(0.85, 0.77, 0.58, 1);
-  text_c(label, x, y + 14);
-  hit(x - 42, y - 36, 84, 64) ? ( hov_i = i > 0 ? i : lever_hov; hov_x = x; hov_y = y - 40; );
+  font(1, 10, 'b');
+  gfx_set(0.85, 0.85, 0.88, 1);
+  text_c(label, x, y + 2);
+  hit(x - 45, y - 36, 90, 52) ? ( hov_i = i > 0 ? i : lever_hov; hov_x = x; hov_y = y - 40; );
 );
 
 function rotor_view(cx, cy, r) local(QX, QY, QR, a, d, i, hx, hy, bl, t) (
   QX = sx(cx); QY = sy(cy); QR = r * z;
-  gfx_set(0, 0, 0, 0.5);
-  gfx_circle(QX + z, QY + 2 * z, QR + 4 * z, 1, 1);
-  i = 0;
-  loop(ceil(4 * z) + 1,
-    t = i / (ceil(4 * z) + 1);
-    gfx_set(0.45 + 0.4 * t, 0.45 + 0.4 * t, 0.47 + 0.4 * t, 1);
-    gfx_circle(QX, QY, QR + 4 * z - i, 1, 1);
-    i += 1;
-  );
-  gfx_set(0.05, 0.045, 0.04, 1);
+  gfx_set(0.20, 0.21, 0.24, 1);
+  gfx_circle(QX, QY, QR + 3 * z, 1, 1);
+  gfx_set(0.05, 0.055, 0.065, 1);
   gfx_circle(QX, QY, QR, 1, 1);
   a = 2 * $pi * drumAngleGRD;
   gfx_set(0.22, 0.19, 0.16, 1);
@@ -2626,7 +2585,7 @@ function rotor_view(cx, cy, r) local(QX, QY, QR, a, d, i, hx, hy, bl, t) (
                QX - hx * QR * 0.80 - hy * bl * 0.7, QY - hy * QR * 0.80 + hx * bl * 0.7);
   gfx_set(0.7, 0.7, 0.72, 1);
   gfx_circle(QX, QY, 3 * z, 1, 1);
-  gfx_set(0.9, 0.82, 0.62, 0.9);
+  gfx_set(0.62, 0.62, 0.66, 1);
   r < 40 ? (
     font(1, 8.5, 'b');
     sprintf(#rp, "HORN %d", floor(hornIncr * srate * 60 + 0.5)); text_c(#rp, cx, cy + r + 6);
@@ -2689,20 +2648,18 @@ function set_knob(x, y, i) local(hov, nv, d, fine, v, QX, QY, r, pos, a, a0, a1,
   pos = v2k(i, v);
   a0 = -2.35619; a1 = 2.35619;
   a = a0 + (a1 - a0) * clamp01(pos);
-  gfx_set(1.0, 0.62, 0.28, 0.9);
-  k = 0; loop(ceil(3 * z), gfx_arc(QX, QY, (r + 5) * z + k * 0.5, a0, a, 1); k += 1; );
-  gfx_set(1.0, 0.62, 0.28, 0.15);
-  gfx_arc(QX, QY, (r + 5) * z, a, a1, 1);
-  gfx_set(0.97, 0.95, 0.9, 1);
-  gfx_line(QX + sin(a) * r * 0.25 * z, QY - cos(a) * r * 0.25 * z, QX + sin(a) * r * 0.9 * z, QY - cos(a) * r * 0.9 * z, 1);
+  acc(page == 2 ? sk_c : stab == 0 ? 0 : stab == 1 ? 2 : 1);
+  knob_arc(QX, QY, (r + 5) * z, a0, a1, a);
+  gfx_set(0.96, 0.96, 0.96, 1);
+  gfx_line(QX + sin(a) * r * 0.3 * z, QY - cos(a) * r * 0.3 * z, QX + sin(a) * r * 0.85 * z, QY - cos(a) * r * 0.85 * z, 1);
   k = r < 13 ? 9.5 : 10.5;
   font(1, k, 'b');
-  gfx_set(0.90, 0.82, 0.62, 1);
+  gfx_set(0.62, 0.62, 0.66, 1);
   knob_label(i, #kn);
   text_c(#kn, x, y + r + 9);
   fmt_sl(i, #kv);
   font(1, k + 0.5, 'b');
-  gfx_set(1.0, 0.72, 0.42, 1);
+  gfx_set(0.95, 0.95, 0.95, 1);
   text_c(#kv, x, y + r + 10 + k * 1.25);
   (hov || drag_i == i) ? ( hov_i = i; hov_x = x; hov_y = y - r - 8; );
 );
@@ -2710,9 +2667,9 @@ function set_knob(x, y, i) local(hov, nv, d, fine, v, QX, QY, r, pos, a, a0, a1,
 
 
 function db_color(f) (
-  (f == 0 || f == 1) ? ( dbr = 0.40; dbg = 0.19; dbb = 0.08; dbt = 0.95; ) :
-  (f == 4 || f == 6 || f == 7) ? ( dbr = 0.07; dbg = 0.065; dbb = 0.06; dbt = 0.95; ) :
-  ( dbr = 0.93; dbg = 0.90; dbb = 0.82; dbt = 0.12; );
+  (f == 0 || f == 1) ? ( dbr = 0.62; dbg = 0.34; dbb = 0.14; dbt = 0.98; ) :
+  (f == 4 || f == 6 || f == 7) ? ( dbr = 0.07; dbg = 0.075; dbb = 0.085; dbt = 0.95; ) :
+  ( dbr = 0.90; dbg = 0.90; dbb = 0.92; dbt = 0.12; );
 );
 
 function drawbar(x, i, f, lab) local(v, QX, QY, SW, L, ext, k, hov, col, hy, y0, nv, cy, tw, th, grab) (
@@ -2734,15 +2691,14 @@ function drawbar(x, i, f, lab) local(v, QX, QY, SW, L, ext, k, hov, col, hy, y0,
   (hov && mouse_wheel != 0 && drag_i < 0) ? ( tap_sl(i, v + (mouse_wheel > 0 ? -1 : 1)); mouse_wheel = 0; );
   v = slider(i);
   ext = v * L;
-  gfx_set(0, 0, 0, 1);
+  gfx_set(0.04, 0.045, 0.05, 1);
   gfx_rect(QX - 2 * z, sy(y0 - 4), 30 * z, 6 * z, 1);
-  gfx_set(0.35, 0.33, 0.30, 1);
+  gfx_set(0.20, 0.21, 0.24, 1);
   gfx_rect(QX - 2 * z, sy(y0 + 2), 30 * z, max(1, z), 1);
   SW = 18;
   ext > 0 ? (
-    gfx_set(0, 0, 0, 0.35);
-    gfx_rect(sx(x + 5 + 2), sy(y0), SW * z, ext * z, 1);
-    gfx_gradrect(sx(x + 5), sy(y0), SW * z, ext * z, dbr * 0.8, dbg * 0.8, dbb * 0.8, 1, 0.05 / (SW * z), 0.05 / (SW * z), 0.05 / (SW * z), 0, 0, 0, 0, 0);
+    gfx_set(dbr * 0.6, dbg * 0.6, dbb * 0.6, 1);
+    gfx_rect(sx(x + 4), sy(y0), SW * z + 4 * z, ext * z, 1);
     font(1, 9, 'b');
     k = 1;
     loop(v,
@@ -2750,25 +2706,22 @@ function drawbar(x, i, f, lab) local(v, QX, QY, SW, L, ext, k, hov, col, hy, y0,
       sprintf(#dn, "%d", v + 1 - k);
       gfx_measurestr(#dn, tw, th);
       gfx_set(dbt, dbt * 0.97, dbt * 0.92, 0.9);
-      gfx_x = sx(x + 14) - tw * 0.5; gfx_y = sy(cy) - th * 0.5;
+      gfx_x = sx(x + 13) - tw * 0.5; gfx_y = sy(cy) - th * 0.5;
       gfx_drawstr(#dn);
       gfx_set(0, 0, 0, 0.25);
-      gfx_rect(sx(x + 5), sy(y0 + k * L) - max(1, z), SW * z, max(1, z), 1);
+      gfx_rect(sx(x + 4), sy(y0 + k * L) - max(1, z), SW * z + 4 * z, max(1, z), 1);
       k += 1;
     );
   );
   hy = y0 + ext;
-  gfx_set(0, 0, 0, 0.45);
-  rrect(x + 1.5, hy + 2, 26, 30, 5);
-  col = hov || drag_i == i ? 1.08 : 1;
-  gfx_set(min(1, dbr * col * 0.8), min(1, dbg * col * 0.8), min(1, dbb * col * 0.8), 1);
-  rrect(x, hy, 26, 30, 5);
-  gfx_gradrect(sx(x + 1), sy(hy + 1), 24 * z, 26 * z, min(1, dbr * col), min(1, dbg * col), min(1, dbb * col), 1, 0, 0, 0, 0, -0.08 / (26 * z), -0.08 / (26 * z), -0.08 / (26 * z), 0);
-  gfx_set(1, 1, 1, dbr > 0.5 ? 0.55 : 0.2);
-  gfx_rect(sx(x + 4), sy(hy + 1.5), 18 * z, max(1, z), 1);
-  gfx_set(dbr > 0.5 ? 0.55 : 0.0, dbr > 0.5 ? 0.5 : 0.0, dbr > 0.5 ? 0.42 : 0.0, 0.25);
-  gfx_rect(sx(x + 2), sy(hy + 20), 22 * z, max(1, z), 1);
-  strlen(lab) > 3 ? font(3, 7, 'b') : font(3, 10, 'b');
+  col = hov || drag_i == i ? 1.12 : 1;
+  gfx_set(0.38, 0.39, 0.43, 1);
+  rrect(x, hy, 26, 30, 4);
+  gfx_set(min(1, dbr * col), min(1, dbg * col), min(1, dbb * col), 1);
+  rrect(x + 1, hy + 1, 24, 28, 3);
+  gfx_set(1, 1, 1, dbr > 0.5 ? 0.45 : 0.18);
+  gfx_rect(sx(x + 4), sy(hy + 22), 18 * z, max(1, z), 1);
+  strlen(lab) > 3 ? font(1, 5, 'b') : font(1, 8, 'b');
   gfx_set(dbt, dbt * 0.97, dbt * 0.9, 1);
   text_c(lab, x + 13, hy + (strlen(lab) > 3 ? 8 : 6));
   (hov || drag_i == i) ? ( hov_i = i; hov_x = x + 13; hov_y = y0 - 8; );
@@ -2779,10 +2732,7 @@ function foot_lab(f) (
 );
 
 
-function db_group(x, first, n, title) local(k, tw, th) (
-  font(3, 12, 'b');
-  gfx_set(0.92, 0.84, 0.66, 1);
-  text_c(title, x + ((n - 1) * 34 + 26) * 0.5, 82);
+function db_group(x, first, n, title) local(k) (
   k = 0;
   loop(n,
     drawbar(x + k * 34, first + k, k, foot_lab(k));
@@ -2886,19 +2836,14 @@ function store_keys() local(c, n) (
 
 function lcd() local(x, y, w, h, gx, gy, gw, gh, lr, lg, lb, tw, th, p, hovp, ii, yy) (
   x = 356; y = 7; w = 392; h = 62;
-  gfx_set(0, 0, 0, 0.6);
-  gfx_rect(sx(x) - 2 * z, sy(y) - 2 * z, (w + 4) * z, (h + 4) * z, 1);
-  gfx_set(0.10, 0.08, 0.06, 1);
+  gfx_set(0.055, 0.04, 0.025, 1);
   gfx_rect(sx(x), sy(y), w * z, h * z, 1);
-  arrow(x + 5, y + 6, 22, h - 12, -1) ? step_prog(-1);
-  arrow(x + w - 27, y + 6, 22, h - 12, 1) ? step_prog(1);
+  gfx_set(0.25, 0.20, 0.12, 1);
+  gfx_rect(sx(x), sy(y), w * z, h * z, 0);
+  arrow(x, y, 32, h, -1) ? step_prog(-1);
+  arrow(x + w - 32, y, 32, h, 1) ? step_prog(1);
   gx = x + 32; gy = y + 5; gw = w - 64; gh = h - 10;
-  lr = 1.0; lg = 0.62; lb = 0.28;
-  gfx_set(0.012, 0.012, 0.012, 1);
-  gfx_rect(sx(gx) - z, sy(gy) - z, (gw + 2) * z, (gh + 2) * z, 1);
-  gfx_set(0.07, 0.045, 0.028, 1);
-  gfx_rect(sx(gx), sy(gy), gw * z, gh * z, 1);
-  gfx_gradrect(sx(gx), sy(gy), gw * z, gh * z, lr, lg, lb, 0.05, 0, 0, 0, 0, 0, 0, 0, -0.05 / (gh * z));
+  lr = 1.0; lg = 0.66; lb = 0.22;
   p = slider(41);
   hovp = hit(gx, gy, gw, gh);
   (hovp && mouse_wheel != 0) ? ( step_prog(mouse_wheel > 0 ? -1 : 1); mouse_wheel = 0; );
@@ -2930,11 +2875,6 @@ function lcd() local(x, y, w, h, gx, gy, gw, gh, lr, lg, lb, tw, th, p, hovp, ii
   ( reg9(#reg, 1); strcat(#reg, "  "); strcat(#reg, reg9(#rg, 19)); strcat(#reg, "  "); strcat(#reg, reg9(#rg, 10)); );
   gfx_measurestr(#reg, tw, th);
   glow_str(#reg, sx(gx + gw * 0.5) - tw * 0.5, sy(gy + 38), lr * 0.85, lg * 0.85, lb * 0.85);
-  gfx_set(0, 0, 0, 0.22);
-  yy = sy(gy);
-  while (yy < sy(gy + gh)) ( gfx_rect(sx(gx), yy, gw * z, max(1, floor(z)), 1); yy += 3 * z; );
-  gfx_set(1, 1, 1, 0.03);
-  gfx_rect(sx(gx), sy(gy), gw * z, gh * z * 0.42, 1);
   (mouse_click && hovp) ? ( gfx_x = sx(gx + gw * 0.5 - 60); gfx_y = sy(gy + gh); lcd_menu(); mouse_click = 0; );
 );
 
@@ -2946,7 +2886,7 @@ function vib_selector(cx, cy) local(r, v, k, a, hov, QX, QY, lx, ly) (
   loop(6,
     a = -2.1 + k * 0.84;
     lx = cx + sin(a) * (r + 17); ly = cy - cos(a) * (r + 17) - 5;
-    gfx_set(0.95, 0.86, 0.66, k == v ? 1 : 0.45);
+    k == v ? gfx_set(0.96, 0.62, 0.18, 1) : gfx_set(0.62, 0.62, 0.66, 1);
     text_c(k == 0 ? "V1" : k == 1 ? "C1" : k == 2 ? "V2" : k == 3 ? "C2" : k == 4 ? "V3" : "C3", lx, ly);
     hov = hit(lx - 10, ly - 2, 20, 14);
     (mouse_click && hov) ? ( tap_sl(32, k); mouse_click = 0; );
@@ -2958,17 +2898,15 @@ function vib_selector(cx, cy) local(r, v, k, a, hov, QX, QY, lx, ly) (
   vknob_body(cx, cy, r);
   QX = sx(cx); QY = sy(cy);
   a = -2.1 + v * 0.84;
-  gfx_set(0.97, 0.95, 0.9, 1);
-  gfx_line(QX + sin(a) * r * 0.2 * z, QY - cos(a) * r * 0.2 * z, QX + sin(a) * r * 0.9 * z, QY - cos(a) * r * 0.9 * z, 1);
-  gfx_line(QX + sin(a) * r * 0.2 * z + cos(a), QY - cos(a) * r * 0.2 * z + sin(a), QX + sin(a) * r * 0.9 * z + cos(a), QY - cos(a) * r * 0.9 * z + sin(a), 1);
-  font(1, 9, 'b');
-  gfx_set(0.85, 0.77, 0.58, 1);
+  gfx_set(0.96, 0.96, 0.96, 1);
+  gfx_line(QX + sin(a) * r * 0.3 * z, QY - cos(a) * r * 0.3 * z, QX + sin(a) * r * 0.85 * z, QY - cos(a) * r * 0.85 * z, 1);
   font(1, 8, 'b');
+  gfx_set(0.62, 0.62, 0.66, 1);
   text_c("VIBRATO / CHORUS", cx, cy + r + 14);
   (hov) ? ( hov_i = 32; hov_x = cx; hov_y = cy - r - 30; );
 );
 
-function swell_pedal(x, y, w, h) local(v, QX, QY, QW, QH, t, hov, k, top) (
+function swell_pedal(x, y, w, h) local(v, QX, QY, QW, QH, t, hov, hy) (
   v = slider(35);
   hov = hit(x, y, w, h);
   (mouse_click && hov) ? (
@@ -2980,25 +2918,20 @@ function swell_pedal(x, y, w, h) local(v, QX, QY, QW, QH, t, hov, k, top) (
   v = slider(35);
   t = v / 127;
   QX = sx(x); QY = sy(y); QW = w * z; QH = h * z;
-  top = QY + QH * 0.30 * (1 - t);
-  gfx_set(0, 0, 0, 0.5);
-  gfx_triangle(QX + 2 * z, QY + QH + 2 * z, QX + QW + 2 * z, QY + QH + 2 * z, QX + QW - 4 * z, top + 3 * z, QX + 8 * z, top + 3 * z);
-  gfx_set(0.10, 0.09, 0.085, 1);
-  gfx_triangle(QX, QY + QH, QX + QW, QY + QH, QX + QW - 6 * z, top, QX + 6 * z, top);
-  k = 0;
-  loop(9,
-    gfx_set(0.22, 0.2, 0.19, 1);
-    gfx_line(QX + 9 * z, top + (QY + QH - top) * (k + 0.5) / 10, QX + QW - 9 * z, top + (QY + QH - top) * (k + 0.5) / 10, 1);
-    k += 1;
-  );
-  gfx_set(0.62, 0.62, 0.65, 1);
-  gfx_rect(QX + 4 * z, QY + QH - 4 * z, QW - 8 * z, 4 * z, 1);
-  gfx_set(1.0, 0.55, 0.18, 0.9);
-  gfx_rect(QX + QW + 4 * z, QY + QH * (1 - t), 3 * z, QH * t, 1);
-  gfx_set(1.0, 0.55, 0.18, 0.15);
-  gfx_rect(QX + QW + 4 * z, QY, 3 * z, QH, 1);
+  gfx_set(0.07, 0.075, 0.085, 1);
+  gfx_rect(QX + QW * 0.5 - 4 * z, QY, 8 * z, QH, 1);
+  gfx_set(0.16, 0.17, 0.19, 1);
+  gfx_rect(QX + QW * 0.5 - 4 * z, QY, 8 * z, QH, 0);
+  acc(0);
+  gfx_set(ac_r, ac_g, ac_b, 1);
+  gfx_rect(QX + QW * 0.5 - 3 * z, QY + QH * (1 - t), 6 * z, QH * t, 1);
+  hy = QY + QH * (1 - t);
+  gfx_set(0.20, 0.21, 0.24, 1);
+  gfx_rect(QX + QW * 0.5 - 15 * z, hy - 6 * z, 30 * z, 12 * z, 1);
+  gfx_set(0.96, 0.96, 0.96, 1);
+  gfx_rect(QX + QW * 0.5 - 15 * z, hy - max(1, z) * 0.5, 30 * z, max(1, z), 1);
   font(1, 9, 'b');
-  gfx_set(0.85, 0.77, 0.58, 1);
+  gfx_set(0.62, 0.62, 0.66, 1);
   text_c("SWELL", x + w * 0.5, y + h + 6);
   (hov || drag_i == 35) ? ( hov_i = 35; hov_x = x + w * 0.5; hov_y = y - 4; );
 );
@@ -3033,7 +2966,7 @@ function manual(x, y, w, h, base, lo, ch) local(nw, ww, bw, bh, QX, QY, QH, n, w
       kb_note = hovn;
     );
   );
-  gfx_set(0.02, 0.018, 0.016, 1);
+  gfx_set(0.04, 0.04, 0.045, 1);
   gfx_rect(QX - z, QY - 2 * z, w * z + 2 * z, QH + 3 * z, 1);
   n = 0; wi = 0;
   loop(61,
@@ -3041,9 +2974,8 @@ function manual(x, y, w, h, base, lo, ch) local(nw, ww, bw, bh, QX, QY, QH, n, w
     !isb ? (
       kx = floor(sx(x + wi * ww)) + max(1, floor(z)); kw = floor(sx(x + (wi + 1) * ww)) - kx;
       lit = guiKeys[base + n] || (kb_man == base && kb_note == n && kb_on);
-      lit ? gfx_gradrect(kx, QY, kw, QH, 1.0, 0.72, 0.42, 1, 0, 0, 0, 0, -0.25 / QH, -0.25 / QH, -0.25 / QH, 0)
-          : gfx_gradrect(kx, QY, kw, QH, 0.96, 0.94, 0.88, 1, 0, 0, 0, 0, -0.14 / QH, -0.14 / QH, -0.15 / QH, 0);
-      gfx_set(0, 0, 0, 0.25); gfx_rect(kx, QY, kw, 2 * z, 1);
+      lit ? gfx_set(1.0, 0.58, 0.25, 1) : gfx_set(0.93, 0.93, 0.93, 1);
+      gfx_rect(kx, QY, kw, QH, 1);
       wi += 1;
     );
     n += 1;
@@ -3054,10 +2986,8 @@ function manual(x, y, w, h, base, lo, ch) local(nw, ww, bw, bh, QX, QY, QH, n, w
     isb ? (
       bx = floor(sx(x + wi * ww - bw * 0.5));
       lit = guiKeys[base + n] || (kb_man == base && kb_note == n && kb_on);
-      gfx_set(0, 0, 0, 0.35); gfx_rect(bx + z, QY, bw * z, bh * z + 2 * z, 1);
-      lit ? gfx_gradrect(bx, QY, bw * z, bh * z, 0.85, 0.5, 0.2, 1, 0, 0, 0, 0, 0.1 / (bh * z), 0.1 / (bh * z), 0.1 / (bh * z), 0)
-          : gfx_gradrect(bx, QY, bw * z, bh * z, 0.06, 0.055, 0.05, 1, 0, 0, 0, 0, 0.1 / (bh * z), 0.1 / (bh * z), 0.1 / (bh * z), 0);
-      gfx_set(1, 1, 1, 0.10); gfx_rect(bx + 2 * z, QY + bh * z - 6 * z, bw * z - 4 * z, 4 * z, 1);
+      lit ? gfx_set(0.88, 0.42, 0.12, 1) : gfx_set(0.08, 0.08, 0.08, 1);
+      gfx_rect(bx, QY, bw * z, bh * z, 1);
     ) : wi += 1;
     n += 1;
   );
@@ -3136,32 +3066,21 @@ function chan_chip(x, y, i, label) local(hov, QX, QY) (
 );
 
 function logo() (
-  font(3, 29, 'bi');
-  gfx_set(0, 0, 0, 0.5);
-  text_l("Lord of the Rinks", 22, 13);
-  gfx_set(0.96, 0.88, 0.70, 1);
-  text_l("Lord of the Rinks", 20, 11);
-  font(1, 9, 'b');
-  gfx_set(0.85, 0.72, 0.52, 0.8);
-  text_l("TONEWHEEL ORGAN  ·  ROTARY SPEAKER", 22, 48);
-  gfx_set(0.85, 0.72, 0.52, 0.55);
-  text_l("single manual edition  ·  by chmaha  ·  based on setBfree", 22, 60);
+  font(1, 28, 'b');
+  gfx_set(0.70, 0.48, 0.90, 1);
+  text_l("ORGAN", 20, 6);
+  font(1, 10, 0);
+  gfx_set(0.60, 0.60, 0.62, 1);
+  text_l("tonewheel organ with rotary speaker", 22, 44);
+  text_l("single manual - after Lord of the Rinks (chmaha)", 22, 58);
 );
 
 function organ_page() local(k) (
-  gfx_set(0, 0, 0, 0.55);
-  rrect(8, 74, 1024, 250, 8);
-  gfx_gradrect(sx(12), sy(78), 1016 * z, 242 * z, 0.045, 0.04, 0.036, 1, 0, 0, 0, 0, -0.02 / (242 * z), -0.018 / (242 * z), -0.016 / (242 * z), 0);
-  gfx_set(0.55, 0.53, 0.5, 0.35);
-  gfx_rect(sx(12), sy(99), 1016 * z, max(1, z), 1);
-  gfx_set(0.55, 0.53, 0.5, 0.35);
-  gfx_rect(sx(350), sy(80), max(1, z), 236 * z, 1);
-  db_group(32, 1, 9, "UPPER MANUAL");
+  panel(8, 74, 340, 250, "UPPER MANUAL  -  DRAWBARS", 0);
+  panel(356, 74, 676, 250, "PRESETS", 1);
+  db_group(32, 1, 9, "");
 
   // ---- preset buttons (the first NPRESET programs of the custom bank) ----
-  font(3, 12, 'b');
-  gfx_set(0.92, 0.84, 0.66, 1);
-  text_c("PRESETS", 695, 82);
   k = 1;
   loop(NPRESET,
     btn(372 + ((k - 1) % 4) * 164, 104 + floor((k - 1) / 4) * 43, 156, 36, pg_name[k], slider(41) == k) ? (
@@ -3170,7 +3089,7 @@ function organ_page() local(k) (
     k += 1;
   );
 
-  panel(10, 330, 232, 118, "PERCUSSION");
+  panel(10, 330, 232, 118, "PERCUSSION", 2);
   tablet(19, 356, 52, 72, slider(28), "PERCUSSION", "ON") ? tap_sl(28, !slider(28));
   tablet(74, 356, 52, 72, slider(29), "VOLUME", "SOFT") ? tap_sl(29, !slider(29));
   tablet(129, 356, 52, 72, slider(30), "DECAY", "FAST") ? tap_sl(30, !slider(30));
@@ -3178,26 +3097,26 @@ function organ_page() local(k) (
   k = hit(19, 356, 52, 72) ? 28 : hit(74, 356, 52, 72) ? 29 : hit(129, 356, 52, 72) ? 30 : hit(184, 356, 52, 72) ? 31 : -1;
   k > 0 ? ( hov_i = k; hov_x = (mouse_x - ox) / z; hov_y = 352; );
 
-  panel(250, 330, 222, 118, "VIBRATO");
+  panel(250, 330, 222, 118, "VIBRATO", 3);
   tablet(260, 356, 50, 72, slider(33), "VIBRATO", "ON") ? tap_sl(33, !slider(33));
   k = hit(260, 356, 50, 72) ? 33 : -1;
   k > 0 ? ( hov_i = k; hov_x = (mouse_x - ox) / z; hov_y = 352; );
   vib_selector(420, 392);
 
-  panel(480, 330, 250, 118, "LESLIE");
+  panel(480, 330, 250, 118, "LESLIE", 4);
   lever(548, 406, 36, "HORN");
   lever(664, 406, 37, "DRUM");
   btn(576, 334, 70, 18, slider(91) ? "BYPASSED" : "ACTIVE", !slider(91)) ? tap_sl(91, !slider(91));
   btn(654, 334, 70, 18, "DETAILS", 0) ? page = 2;
 
-  panel(738, 330, 200, 118, "OVERDRIVE  ·  REVERB");
+  panel(738, 330, 200, 118, "OVERDRIVE  -  REVERB", 5);
   tablet(748, 356, 50, 72, slider(38), "OVERDRIVE", "ON") ? tap_sl(38, !slider(38));
   hit(748, 356, 50, 72) ? ( hov_i = 38; hov_x = 773; hov_y = 352; );
-  vknob(836, 388, 16, 39, "CHARACTER", 0);
-  vknob(900, 388, 16, 40, "REVERB", 0);
+  vknob(836, 388, 16, 39, "CHARACTER", 5);
+  vknob(900, 388, 16, 40, "REVERB", 5);
 
-  panel(946, 330, 84, 118, "VOLUME");
-  swell_pedal(962, 352, 44, 68);
+  panel(946, 330, 84, 118, "VOLUME", 0);
+  swell_pedal(962, 366, 44, 54);
 );
 
 tab_n = 3;
@@ -3213,17 +3132,21 @@ function settings_row(y, a, b, c, d, e, f, g) local(x0, dx) (
 );
 
 function settings_page() local(t, tx, tw, th, hov, k) (
-  gfx_set(0, 0, 0, 0.55);
-  rrect(8, 74, 1024, 374, 8);
-  gfx_gradrect(sx(12), sy(78), 1016 * z, 366 * z, 0.075, 0.062, 0.052, 1, 0, 0, 0, 0, -0.03 / (366 * z), -0.025 / (366 * z), -0.02 / (366 * z), 0);
+  gfx_set(0.098, 0.106, 0.118, 1);
+  gfx_rect(sx(8), sy(74), 1024 * z, 374 * z, 1);
+  gfx_set(0.16, 0.17, 0.19, 1);
+  gfx_rect(sx(8), sy(74), 1024 * z, 374 * z, 0);
+  acc(page == 1 ? (stab == 0 ? 0 : stab == 1 ? 2 : 1) : 0);
+  gfx_set(ac_r, ac_g, ac_b, 1);
+  gfx_rect(sx(8), sy(74), 1024 * z, max(2, 2 * z), 1);
   t = 0; tx = 20;
   loop(tab_n,
     font(1, 11, 'b');
     gfx_measurestr(tab_title(t), tw, th);
     hov = hit(tx, 84, tw / z + 20, 22);
-    gfx_set(t == stab ? 0.45 : hov ? 0.22 : 0.14, t == stab ? 0.27 : hov ? 0.17 : 0.11, t == stab ? 0.12 : hov ? 0.12 : 0.08, 1);
-    rrect(tx, 84, tw / z + 20, 22, 4);
-    gfx_set(0.97, 0.88, 0.72, t == stab ? 1 : 0.7);
+    t == stab ? gfx_set(0.62, 0.38, 0.09, 1) : gfx_set(hov ? 0.17 : 0.13, hov ? 0.18 : 0.14, hov ? 0.20 : 0.16, 1);
+    gfx_rect(sx(tx), sy(84), (tw / z + 20) * z, 22 * z, 1);
+    gfx_set(1, 1, 1, t == stab ? 1 : 0.7);
     text_l(tab_title(t), tx + 10, 88);
     (mouse_click && hov) ? ( stab = t; mouse_click = 0; );
     tx += tw / z + 28;
@@ -3241,13 +3164,13 @@ function settings_page() local(t, tx, tw, th, hov, k) (
   stab == 0 ? (
     settings_row(170, 45, 46, 51, 52, 53, 54, 55);
     settings_row(280, 56, 57, 58, 59, 60, 61, 0);
-    font(1, 11, 0); gfx_set(0.85, 0.75, 0.55, 0.8);
+    font(1, 11, 0); gfx_set(0.62, 0.62, 0.66, 1);
     text_l("Tone generator changes rebuild the tonewheels when you release the knob; held notes are released.", 30, 404);
   ) :
   stab == 1 ? (
     settings_row(170, 62, 63, 64, 65, 0, 0, 0);
     settings_row(280, 66, 67, 68, 69, 70, 0, 0);
-    font(1, 11, 0); gfx_set(0.85, 0.75, 0.55, 0.8);
+    font(1, 11, 0); gfx_set(0.62, 0.62, 0.66, 1);
     text_l("As in setBfree, the percussion decay times are stored but the decay rate itself is fixed.", 30, 404);
   ) : (
     settings_row(170, 47, 48, 0, 0, 0, 0, 0);
@@ -3263,7 +3186,7 @@ function krow(x0, y, dx, a, b, c, d, e, f, g, h) (
 );
 
 function speaker_page() local(k) (
-  panel(10, 74, 322, 374, "ROTORS");
+  panel(10, 74, 322, 374, "ROTORS", 4);
   btn(168, 80, 74, 18, slider(91) ? "BYPASSED" : "ACTIVE", !slider(91)) ? tap_sl(91, !slider(91));
   btn(250, 80, 74, 18, "RESET", 0) ? (
     k = 71; loop(33, slider(k) = slDef[k]; automate(k, 0); automate(k, 1); k += 1; );
@@ -3272,14 +3195,14 @@ function speaker_page() local(k) (
   lever(106, 412, 36, "HORN");
   lever(236, 412, 37, "DRUM");
   knob_r = 12;
-  panel(340, 74, 690, 90, "HORN");
+  panel(340, 74, 690, 90, "HORN", 0); sk_c = 0;
   krow(384, 112, 84, 71, 72, 75, 76, 85, 83, 79, 81);
-  panel(340, 168, 690, 90, "DRUM");
+  panel(340, 168, 690, 90, "DRUM", 4); sk_c = 4;
   krow(384, 206, 84, 73, 74, 77, 78, 86, 84, 82, 0);
-  panel(340, 262, 690, 86, "MICROPHONES & CABINET");
+  panel(340, 262, 690, 86, "MICROPHONES & CABINET", 3); sk_c = 3;
   krow(384, 298, 84, 80, 90, 87, 88, 89, 0, 0, 0);
-  panel(340, 352, 690, 96, "FILTERS");
-  font(1, 10, 'b'); gfx_set(0.92, 0.84, 0.66, 0.9);
+  panel(340, 352, 690, 96, "FILTERS", 1); sk_c = 1;
+  font(1, 10, 'b'); gfx_set(0.75, 0.75, 0.78, 1);
   text_c("HORN FILTER 1", 450, 374); text_c("HORN FILTER 2", 680, 374); text_c("DRUM FILTER", 910, 374);
   knob_r = 10;
   krow(372, 404, 52, 96, 97, 98, 99, 0, 0, 0, 0);
@@ -3302,12 +3225,9 @@ mouse_click = mouse_down && !mouse_prev;
 (gfx_w != bg_w || gfx_h != bg_h) ? (
   gfx_setimgdim(1, gfx_w, gfx_h);
   gfx_dest = 1;
-  gfx_set(0.08, 0.05, 0.03, 1);
+  gfx_set(0.08, 0.086, 0.094, 1);
   gfx_rect(0, 0, gfx_w, gfx_h, 1);
-  wood(0, 0, W0, H0, 0);
   gfx_x = gfx_y = 0;
-  gfx_set(0, 0, 0, 0.35);
-  gfx_rect(0, sy(452), gfx_w, gfx_h - sy(452), 1);
   gfx_dest = -1;
   bg_w = gfx_w; bg_h = gfx_h;
 );
