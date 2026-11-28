@@ -36,3 +36,6 @@ Tilr's *Notes to CC* and *Vel to CC* are not used.
 ## Rig presets
 The patched Guitar Station S2 holds 37 presets (its 29 factory presets, read from its `.RPL` file at install time, plus 8 more). A Program Change
 message (0-36) selects one; BANK < / > and the encoder step through them. The Guitar instrument's window sends those messages.
+
+## Rig window
+`Patch-RigUI.ps1` (run by the two rig installers after `Patch-Rig.ps1`) swaps the Tukan plugin's window for `RigUI.jsfx-inc`, the dark panel window of this repository's instruments. It needs the rig-preset code that `Patch-Rig.ps1` adds. Local copy only.

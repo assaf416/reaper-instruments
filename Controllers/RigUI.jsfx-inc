@@ -1,0 +1,323 @@
+desc:Reaper Instruments - dark panel window for the Tukan "Station S2" rigs (include)
+// A replacement for the graphic window of Tukan Studios' Guitar Station S2 / Bass Station S2, in the style of the other instruments
+// (dark panels, coloured section headers, amber LCD, round knobs with a value arc). Only the window is replaced: the sound engine,
+// the sliders (so presets, automation and the controller patch) and the pedal order variables are the plugin's own.
+// Installed by Controllers\Patch-RigUI.ps1 into the LOCAL copy of the plugin (the plugin itself is not part of this repository).
+// All drawing code here is new.
+//   rig_kind = 0 Guitar Station S2, 1 Bass Station S2   (set by the patch before calling rigui())
+
+@init
+
+function rg_c(c) (
+  c == 0 ? ( rg_r = 0.96; rg_g = 0.62; rg_b = 0.18; ) :
+  c == 1 ? ( rg_r = 0.45; rg_g = 0.60; rg_b = 0.98; ) :
+  c == 2 ? ( rg_r = 0.36; rg_g = 0.82; rg_b = 0.50; ) :
+  c == 3 ? ( rg_r = 0.70; rg_g = 0.48; rg_b = 0.90; ) :
+  c == 4 ? ( rg_r = 0.94; rg_g = 0.36; rg_b = 0.42; ) :
+  c == 5 ? ( rg_r = 0.30; rg_g = 0.78; rg_b = 0.85; ) :
+  c == 6 ? ( rg_r = 0.92; rg_g = 0.80; rg_b = 0.30; ) :
+  ( rg_r = 0.55; rg_g = 0.57; rg_b = 0.62; );
+);
+
+function rg_set(s, v) (
+  slider(s) = v;
+  sliderchange(2 ^ (s - 1));
+  slider_automate(2 ^ (s - 1));
+  caller = 1;
+);
+
+function rg_txt(str, x, y, sz, fl, al) local(tw, th) (
+  gfx_setfont(1, "Arial", sz, fl);
+  gfx_measurestr(str, tw, th);
+  gfx_x = al == 1 ? x - tw * 0.5 : al == 2 ? x - tw : x;
+  gfx_y = y;
+  gfx_drawstr(str);
+);
+
+function rg_hit(x, y, w, h) ( mouse_x >= x && mouse_x < x + w && mouse_y >= y && mouse_y < y + h; );
+
+function rg_panel(x, y, w, h, title, c) (
+  rg_c(c);
+  gfx_set(0.098, 0.106, 0.118, 1); gfx_rect(x, y, w, h);
+  gfx_set(0.16, 0.17, 0.19, 1); gfx_rect(x, y, w, h, 0);
+  gfx_set(rg_r, rg_g, rg_b, 1); gfx_rect(x, y, w, 2);
+  rg_txt(title, x + 8, y + 8, 12, 98, 0);
+);
+
+// flat button / selector cell; returns 1 when clicked
+function rg_btn(x, y, w, h, label, lit, c) local(hov, ret) (
+  hov = rg_hit(x, y, w, h);
+  rg_c(c);
+  lit ? (
+    gfx_set(rg_r * 0.58, rg_g * 0.58, rg_b * 0.58, 1); gfx_rect(x, y, w, h);
+    gfx_set(rg_r * 0.74, rg_g * 0.74, rg_b * 0.74, 1); gfx_rect(x, y + h * 0.5, w, h * 0.5);
+  ) : (
+    gfx_set(hov ? 0.17 : 0.13, hov ? 0.18 : 0.14, hov ? 0.20 : 0.16, 1); gfx_rect(x, y, w, h);
+  );
+  lit ? gfx_set(1, 1, 1, 1) : gfx_set(0.80, 0.80, 0.84, 1);
+  rg_txt(label, x + w * 0.5, y + h * 0.5 - 7, 12, 98, 1);
+  ret = rg_click && hov;
+  ret ? rg_click = 0;
+  ret;
+);
+
+function rg_fmt(f, v, str) (
+  f == 0 ? sprintf(str, "%.1f", v) :
+  f == 1 ? sprintf(str, "%+.1f dB", v) :
+  f == 2 ? sprintf(str, "%.2f Hz", v) :
+  f == 3 ? sprintf(str, "%d ms", floor(v + 0.5)) :
+  f == 4 ? sprintf(str, "%d Hz", floor(v + 0.5)) :
+  f == 5 ? sprintf(str, "%.2f", v) :
+  f == 6 ? sprintf(str, "%.1f Hz", v) :
+  sprintf(str, "%d dB", floor(v + 0.5));
+  str;
+);
+
+// round knob with a value arc (same look as the other instruments); kr = knob radius
+function rg_knob(x, y, kr, s, mn, mx, df, label, f, c) local(hov, v, a0, a1, a, nv, rr, t) (
+  hov = sqr(mouse_x - x) + sqr(mouse_y - y) <= sqr(kr + 8);
+  (rg_click && hov) ? (
+    t = time_precise();
+    ((mouse_cap & 4) || (rg_ls == s && t - rg_lt < 0.4)) ? rg_set(s, df) : ( rg_drag = s; rg_dy = mouse_y; rg_dv = slider(s); );
+    rg_ls = s; rg_lt = t; rg_click = 0;
+  );
+  rg_drag == s ? (
+    nv = rg_dv + (rg_dy - mouse_y) / ((mouse_cap & 8) ? 600 : 160) * (mx - mn);
+    nv = max(mn, min(mx, nv));
+    nv != slider(s) ? rg_set(s, nv);
+  );
+  (hov && mouse_wheel != 0) ? ( rg_set(s, max(mn, min(mx, slider(s) + (mouse_wheel > 0 ? 1 : -1) * (mx - mn) * 0.04))); mouse_wheel = 0; );
+  v = max(mn, min(mx, slider(s)));
+  a0 = -130 * $pi / 180; a1 = 130 * $pi / 180;
+  a = a0 + (a1 - a0) * (v - mn) / (mx - mn);
+  rg_c(c);
+  gfx_set(0.16, 0.17, 0.19, 1);
+  rr = kr + 5; loop(5, gfx_arc(x, y, rr, a0, a1, 1); rr -= 0.5; );
+  gfx_set(rg_r, rg_g, rg_b, 1);
+  rr = kr + 5; loop(5, gfx_arc(x, y, rr, a0, a, 1); rr -= 0.5; );
+  gfx_set(0.07, 0.075, 0.085, 1); gfx_circle(x, y, kr, 1, 1);
+  gfx_set(0.20, 0.21, 0.24, 1); gfx_circle(x, y, kr * 0.84, 1, 1);
+  gfx_set(0.96, 0.96, 0.96, 1);
+  gfx_line(x + sin(a) * kr * 0.3, y - cos(a) * kr * 0.3, x + sin(a) * kr * 0.8, y - cos(a) * kr * 0.8, 1);
+  gfx_set(0.88, 0.88, 0.9, 1);
+  rg_txt(rg_fmt(f, v, #rgv), x, y - kr - 18, 11, 0, 1);
+  gfx_set(0.62, 0.62, 0.66, 1);
+  rg_txt(label, x, y + kr + 5, 11, 0, 1);
+);
+
+// ---------------- pedal chain order ----------------
+function rg_pos(id) (
+  id == 0 ? wah_chain_pos : id == 1 ? dist_chain_pos : id == 2 ? delay_chain_pos : id == 3 ? phaser_chain_pos :
+  id == 4 ? flanger_chain_pos : id == 5 ? chorus_chain_pos : id == 6 ? trem_chain_pos : id == 7 ? amp_chain_pos : rev_chain_pos;
+);
+function rg_setpos(id, v) (
+  id == 0 ? ( wah_chain_pos = v; ) : id == 1 ? ( dist_chain_pos = v; ) : id == 2 ? ( delay_chain_pos = v; ) :
+  id == 3 ? ( phaser_chain_pos = v; ) : id == 4 ? ( flanger_chain_pos = v; ) : id == 5 ? ( chorus_chain_pos = v; ) :
+  id == 6 ? ( trem_chain_pos = v; ) : id == 7 ? ( amp_chain_pos = v; ) : ( rev_chain_pos = v; );
+);
+function rg_rank(id) local(j, n, pj, pi) (
+  n = 0; j = 0; pi = rg_pos(id);
+  loop(9, pj = rg_pos(j); (pj < pi || (pj == pi && j < id)) ? n += 1; j += 1; );
+  n;
+);
+function rg_at(slot) local(j, r) ( r = -1; j = 0; loop(9, rg_rank(j) == slot ? r = j; j += 1; ); r; );
+function rg_swap(slot, d) local(a, b, pa, pb) (
+  a = rg_at(slot); b = rg_at(slot + d);
+  (a >= 0 && b >= 0) ? ( pa = rg_pos(a); pb = rg_pos(b); rg_setpos(a, pb); rg_setpos(b, pa); caller = 1; );
+);
+
+function rg_kg(i) ( rg_kx = rg_tx + 30 + (i % 2) * 52; rg_ky = rg_ty + 150 + floor(i / 2) * 64; );
+
+// one pedal tile: header, ON / BYPASS, order arrows, optional toggle, knobs
+function rg_ped(id, slot, x, y, w, h) local(c, en, by, k) (
+  rg_tx = x; rg_ty = y;
+  c = id == 0 ? 1 : id == 1 ? 0 : id == 2 ? 3 : id == 3 ? 2 : id == 4 ? 6 : id == 5 ? 4 : 5;
+  gfx_set(0.075, 0.08, 0.09, 1); gfx_rect(x, y, w, h);
+  gfx_set(0.16, 0.17, 0.19, 1); gfx_rect(x, y, w, h, 0);
+  rg_c(c); gfx_set(rg_r, rg_g, rg_b, 1); gfx_rect(x, y, w, 24);
+  gfx_set(0.07, 0.07, 0.08, 1);
+  rg_txt(id == 0 ? "WAH" : id == 1 ? "DISTORTION" : id == 2 ? (rig_kind ? "EQ FILTER" : "DELAY") : id == 3 ? "PHASER" :
+         id == 4 ? "FLANGER" : id == 5 ? "CHORUS" : (rig_kind ? "DI MIXER" : "TREMOLO"), x + w * 0.5, y + 5, 12, 98, 1);
+  en = id == 0 ? 46 : id == 1 ? 34 : id == 2 ? 50 : id == 3 ? 27 : id == 4 ? 22 : id == 5 ? 17 : 40;
+  by = id == 0 ? 47 : id == 1 ? 35 : id == 2 ? 51 : id == 3 ? 28 : id == 4 ? 23 : id == 5 ? 18 : 41;
+  rg_btn(x + 6, y + 32, 48, 24, "ON", slider(en) > 0.5, c) ? rg_set(en, slider(en) > 0.5 ? 0 : 1);
+  rg_btn(x + 58, y + 32, 48, 24, "BYPASS", slider(by) < 0.5, 7) ? rg_set(by, slider(by) > 0.5 ? 0 : 1);
+  gfx_set(0.55, 0.57, 0.62, 1);
+  slot > 0 ? ( rg_btn(x + 6, y + 62, 48, 22, "<", 0, 7) ? rg_swap(slot, -1); );
+  slot < 8 ? ( rg_btn(x + 58, y + 62, 48, 22, ">", 0, 7) ? rg_swap(slot, 1); );
+  // toggle row
+  id == 0 ? ( rg_btn(x + 6, y + 92, 100, 22, slider(48) > 0.5 ? "TYPE MRL" : "TYPE DCB", 0, c) ? rg_set(48, slider(48) > 0.5 ? 0 : 1); ) :
+  id == 1 ? ( rg_btn(x + 6, y + 92, 100, 22, slider(38) > 0.5 ? "TYPE DS" : "TYPE TS", 0, c) ? rg_set(38, slider(38) > 0.5 ? 0 : 1); ) :
+  id == 5 ? ( rg_btn(x + 6, y + 92, 100, 22, slider(20) > 0.5 ? "STEREO" : "MONO", slider(20) > 0.5, c) ? rg_set(20, slider(20) > 0.5 ? 0 : 1); ) :
+  (id == 6 && rig_kind) ? ( rg_btn(x + 6, y + 92, 100, 22, slider(43) > 0.5 ? "DI HIGH" : "DI LOW", 0, c) ? rg_set(43, slider(43) > 0.5 ? 0 : 1); );
+  k = 0;
+  id == 0 ? ( rg_kg(0); rg_knob(rg_kx, rg_ky, 14, 49, 0, 10, 5, "FREQ", 0, c); ) :
+  id == 1 ? (
+    rg_kg(0); rg_knob(rg_kx, rg_ky, 14, 36, 0, 10, 8, "DRIVE", 0, c);
+    rg_kg(1); rg_knob(rg_kx, rg_ky, 14, 37, 0, 10, 6, "TONE", 0, c);
+    rg_kg(2); rg_knob(rg_kx, rg_ky, 14, 39, -18, 18, 0, "LEVEL", 1, c);
+  ) :
+  id == 2 ? (
+    rig_kind ? (
+      rg_kg(0); rg_knob(rg_kx, rg_ky, 14, 52, 1, 10, 5, "FREQ", 0, c);
+      rg_kg(1); rg_knob(rg_kx, rg_ky, 14, 53, 0.2, 10, 0.707, "Q", 5, c);
+      rg_kg(2); rg_knob(rg_kx, rg_ky, 14, 54, -18, 18, 0, "GAIN", 1, c);
+    ) : (
+      rg_kg(0); rg_knob(rg_kx, rg_ky, 14, 52, 1, 1000, 250, "TIME", 3, c);
+      rg_kg(1); rg_knob(rg_kx, rg_ky, 14, 53, 0, 10, 2, "FEEDBK", 0, c);
+      rg_kg(2); rg_knob(rg_kx, rg_ky, 14, 54, 0, 10, 3, "MIX", 0, c);
+    );
+  ) :
+  id == 3 ? (
+    rg_kg(0); rg_knob(rg_kx, rg_ky, 14, 30, 0, 10, 2, "FLOOR", 0, c);
+    rg_kg(1); rg_knob(rg_kx, rg_ky, 14, 31, 0, 10, 6, "CEILING", 0, c);
+    rg_kg(2); rg_knob(rg_kx, rg_ky, 14, 29, 0, 10, 0.5, "RATE", 0, c);
+    rg_kg(3); rg_knob(rg_kx, rg_ky, 14, 32, 0, 10, 9, "FEEDBK", 0, c);
+    rg_kg(4); rg_knob(rg_kx, rg_ky, 14, 33, 0, 10, 5, "MIX", 0, c);
+  ) :
+  id == 4 ? (
+    rg_kg(0); rg_knob(rg_kx, rg_ky, 14, 24, 0.001, 2, 0.1, "RATE", 2, c);
+    rg_kg(1); rg_knob(rg_kx, rg_ky, 14, 25, 0, 10, 5, "DELAY", 0, c);
+    rg_kg(2); rg_knob(rg_kx, rg_ky, 14, 26, 0, 10, 9.9, "DEPTH", 0, c);
+  ) :
+  id == 5 ? (
+    rg_kg(0); rg_knob(rg_kx, rg_ky, 14, 19, 0, 10, 3.75, "DEPTH", 0, c);
+    rg_kg(1); rg_knob(rg_kx, rg_ky, 14, 21, 0, 10, 6, "MIX", 0, c);
+  ) : rig_kind ? (
+    rg_kg(0); rg_knob(rg_kx, rg_ky, 14, 42, 20, 1000, 300, "CROSSOVER", 4, c);
+    rg_kg(1); rg_knob(rg_kx, rg_ky, 14, 44, 0, 10, 5, "DI MIX", 0, c);
+    rg_kg(2); rg_knob(rg_kx, rg_ky, 14, 45, 0, 10, 5, "WET MIX", 0, c);
+  ) : (
+    rg_kg(0); rg_knob(rg_kx, rg_ky, 14, 42, 0, 20, 4, "RATE", 6, c);
+    rg_kg(1); rg_knob(rg_kx, rg_ky, 14, 43, 0, 10, 10, "DEPTH", 0, c);
+    rg_kg(2); rg_knob(rg_kx, rg_ky, 14, 44, 0, 10, 0, "STEREO", 0, c);
+    rg_kg(3); rg_knob(rg_kx, rg_ky, 14, 45, 0, 10, 0, "SHAPE", 0, c);
+  );
+);
+
+// the amp / reverb positions in the chain (their settings are in the AMP panel)
+function rg_fixed(id, slot, x, y, w, h) (
+  gfx_set(0.075, 0.08, 0.09, 1); gfx_rect(x, y, w, h);
+  gfx_set(0.16, 0.17, 0.19, 1); gfx_rect(x, y, w, h, 0);
+  rg_c(id == 7 ? 0 : 7); gfx_set(rg_r, rg_g, rg_b, 1); gfx_rect(x, y, w, 24);
+  gfx_set(0.07, 0.07, 0.08, 1);
+  rg_txt(id == 7 ? "AMP" : "REVERB", x + w * 0.5, y + 5, 11, 98, 1);
+  slot > 0 ? ( rg_btn(x + 4, y + 62, 24, 22, "<", 0, 7) ? rg_swap(slot, -1); );
+  slot < 8 ? ( rg_btn(x + 30, y + 62, 24, 22, ">", 0, 7) ? rg_swap(slot, 1); );
+  gfx_set(0.45, 0.47, 0.52, 1);
+  rg_txt("set in", x + w * 0.5, y + 100, 10, 0, 1);
+  rg_txt("the AMP", x + w * 0.5, y + 113, 10, 0, 1);
+  rg_txt("panel", x + w * 0.5, y + 126, 10, 0, 1);
+);
+
+function rigui() local(accent, k, n, x, id, slot, nm, am, cb, mc) (
+  gfx_clear = 0x181614;
+  rg_md = mouse_cap & 1;
+  rg_click = rg_md && !rg_lmd;
+  !rg_md ? rg_drag = -1;
+
+  // ---------------- header ----------------
+  rig_kind ? rg_c(1) : rg_c(4);
+  gfx_set(rg_r, rg_g, rg_b, 1);
+  rg_txt(rig_kind ? "BASS RIG" : "GUITAR RIG", 20, 14, 30, 98, 0);
+  gfx_set(0.6, 0.6, 0.62, 1);
+  rg_txt(rig_kind ? "bass amp, cabinets, gate and effects" : "amps, cabinets, pedals and effects", 22, 54, 12, 0, 0);
+  rg_txt(rig_kind ? "Tukan Studios  Bass Station S2" : "Tukan Studios  Guitar Station S2", 22, 70, 12, 0, 0);
+
+  // preset LCD (the rig presets of the controller patch; arrows or bank buttons)
+  gfx_set(0.055, 0.04, 0.025, 1); gfx_rect(270, 14, 400, 78);
+  gfx_set(0.25, 0.2, 0.12, 1); gfx_rect(270, 14, 400, 78, 0);
+  gfx_set(0.16, 0.17, 0.19, 1); gfx_rect(270, 14, 32, 78); gfx_rect(638, 14, 32, 78);
+  gfx_set(0.95, 0.5, 0.2, 1);
+  gfx_triangle(292, 38, 292, 68, 278, 53);
+  gfx_triangle(648, 38, 648, 68, 662, 53);
+  (rg_click && rg_hit(270, 14, 32, 78)) ? ( rg_pstep = -1; rg_click = 0; );
+  (rg_click && rg_hit(638, 14, 32, 78)) ? ( rg_pstep = 1; rg_click = 0; );
+  gfx_set(0.95, 0.6, 0.2, 1);
+  rg_txt("RIG PRESET", 314, 22, 14, 98, 0);
+  sprintf(#rgs, "%02d/%02d", ri_prog + 1, ri_npre);
+  rg_txt(#rgs, 628, 22, 14, 98, 2);
+  am = slider(9); cb = slider(10); mc = slider(11);
+  sprintf(#rgs, "AMP %d  /  CAB %d", am, cb);
+  am == 0 ? sprintf(#rgs, "NO AMP  /  CAB %d", cb);
+  gfx_set(1, 0.72, 0.25, 1);
+  rg_txt(#rgs, 470, 44, 24, 98, 1);
+  gfx_set(0.95, 0.6, 0.2, 1);
+  sprintf(#rgs, "MIC %s  %s", rig_kind ?
+    (mc == 0 ? "57" : mc == 1 ? "421" : mc == 2 ? "414" : mc == 3 ? "52" : mc == 4 ? "RIB" : mc == 5 ? "87" : "MK4") :
+    (mc == 0 ? "57" : mc == 1 ? "421" : mc == 2 ? "906" : mc == 3 ? "20" : mc == 4 ? "RIB" : mc == 5 ? "87" : "648"),
+    slider(12) > 0.5 ? "SIDE" : "CENTER");
+  rg_txt(#rgs, 314, 72, 14, 98, 0);
+
+  // gate
+  rg_panel(690, 14, 298, 78, "NOISE GATE", 3);
+  rg_knob(780, 56, 12, 15, -90, -12, -90, "THRESHOLD", 7, 3);
+  rg_knob(900, 56, 12, 16, 1, 250, 50, "RELEASE", 3, 3);
+
+  // ---------------- amp ----------------
+  rg_panel(12, 108, 548, 164, "AMP", 0);
+  rig_kind ? (
+    rg_knob(42, 196, 15, 2, 0, 10, 3, "PREGAIN", 0, 0);
+    rg_knob(100, 196, 15, 3, 0, 10, 3, "COMP", 0, 0);
+    rg_knob(158, 196, 15, 5, 0, 10, 5, "BASS", 0, 0);
+    rg_knob(216, 196, 15, 6, 0, 10, 5, "MIDS", 0, 0);
+    rg_knob(274, 196, 15, 7, 0, 10, 5, "TREBLE", 0, 0);
+    rg_knob(332, 196, 15, 8, 0, 10, 5, "BRIGHT", 0, 0);
+    rg_knob(390, 196, 15, 13, -24, 24, 0, "MAKEUP", 1, 0);
+    rg_knob(448, 196, 15, 14, 0, 10, 3, "REDUCTION", 0, 0);
+    rg_knob(506, 196, 15, 4, -32, 32, 0, "OUTPUT", 1, 0);
+    rg_btn(24, 236, 190, 26, slider(1) > 0.5 ? "INPUT ORDER: COMP FIRST" : "INPUT ORDER: GAIN FIRST", 0, 0) ? rg_set(1, slider(1) > 0.5 ? 0 : 1);
+  ) : (
+    rg_knob(52, 196, 15, 2, 0, 10, 3, "PREGAIN", 0, 0);
+    rg_knob(118, 196, 15, 3, 0, 10, 3, "POSTGAIN", 0, 0);
+    rg_knob(184, 196, 15, 5, 0, 10, 5, "BASS", 0, 0);
+    rg_knob(250, 196, 15, 6, 0, 10, 5, "MIDS", 0, 0);
+    rg_knob(316, 196, 15, 7, 0, 10, 5, "TREBLE", 0, 0);
+    rg_knob(382, 196, 15, 8, 0, 10, 5, "BRIGHT", 0, 0);
+    rg_knob(448, 196, 15, 14, 0, 10, 3, "REVERB", 0, 0);
+    rg_knob(514, 196, 15, 4, -24, 24, 0, "OUTPUT", 1, 0);
+    rg_btn(24, 236, 80, 26, "BOOST", slider(1) > 0.5, 0) ? rg_set(1, slider(1) > 0.5 ? 0 : 1);
+    gfx_set(0.62, 0.62, 0.66, 1);
+    rg_txt("REVERB TYPE", 124, 243, 11, 0, 0);
+    k = 0;
+    loop(4,
+      rg_btn(206 + k * 84, 236, 80, 26, k == 0 ? "AMBIENCE" : k == 1 ? "ROOM" : k == 2 ? "S. SPRING" : "L. SPRING", slider(13) == k, 0) ? rg_set(13, k);
+      k += 1;
+    );
+  );
+  // ---------------- cabinet & mic ----------------
+  rg_panel(572, 108, 416, 164, "AMP  -  CABINET  -  MICROPHONE", 1);
+  n = rig_kind ? 4 : 5;
+  gfx_set(0.62, 0.62, 0.66, 1);
+  rg_txt("AMP", 584, 141, 11, 0, 0);
+  k = 0; loop(n, rg_btn(636 + k * (340 / n), 134, 340 / n - 4, 26, k == 0 ? "NONE" : sprintf(#rgs, "AMP %d", k), slider(9) == k, 1) ? rg_set(9, k); k += 1; );
+  gfx_set(0.62, 0.62, 0.66, 1);
+  rg_txt("CABINET", 584, 175, 11, 0, 0);
+  k = 0; loop(n, rg_btn(636 + k * (340 / n), 168, 340 / n - 4, 26, k == 0 ? "NONE" : sprintf(#rgs, "CAB %d", k), slider(10) == k, 1) ? rg_set(10, k); k += 1; );
+  gfx_set(0.62, 0.62, 0.66, 1);
+  rg_txt("MIC", 584, 209, 11, 0, 0);
+  k = 0; loop(7,
+    rg_btn(636 + k * 49, 202, 45, 26, rig_kind ?
+      (k == 0 ? "57" : k == 1 ? "421" : k == 2 ? "414" : k == 3 ? "52" : k == 4 ? "RIB" : k == 5 ? "87" : "MK4") :
+      (k == 0 ? "57" : k == 1 ? "421" : k == 2 ? "906" : k == 3 ? "20" : k == 4 ? "RIB" : k == 5 ? "87" : "648"), slider(11) == k, 1) ? rg_set(11, k);
+    k += 1;
+  );
+  gfx_set(0.62, 0.62, 0.66, 1);
+  rg_txt("MIC POSITION", 584, 243, 11, 0, 0);
+  rg_btn(676, 236, 90, 26, "CENTER", slider(12) < 0.5, 1) ? rg_set(12, 0);
+  rg_btn(772, 236, 90, 26, "SIDE", slider(12) > 0.5, 1) ? rg_set(12, 1);
+
+  // ---------------- pedal chain ----------------
+  rg_panel(12, 282, 976, 350, "PEDAL CHAIN  -  signal flows left to right; use < > to change the order", 2);
+  x = 24; slot = 0;
+  loop(9,
+    id = rg_at(slot);
+    id >= 0 ? (
+      id >= 7 ? ( rg_fixed(id, slot, x, 308, 58, 316); x += 64; ) : ( rg_ped(id, slot, x, 308, 112, 316); x += 118; );
+    );
+    slot += 1;
+  );
+
+  rg_lmd = rg_md;
+  mouse_wheel = 0;
+);

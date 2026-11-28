@@ -39,3 +39,6 @@ If you don't have the Tukan package yet: **Extensions -> ReaPack -> Import repos
 ## Credits
 
 See [CREDITS.md](CREDITS.md).
+
+## The window
+`Install-GuitarRig.ps1` also runs `..\Controllers\Patch-RigUI.ps1`, which replaces the plugin's own window with the dark panel window of the other instruments (`..\Controllers\RigUI.jsfx-inc`: AMP knobs, amp / cabinet / mic cells, noise gate, the rig-preset display with arrows, and a pedal chain with ON / BYPASS, a type switch, knobs and `<` `>` buttons to change the order of the pedals, the amp and the reverb). The sound engine and all sliders are still the plugin's own, so presets, automation and the controllers work as before. Only the local copy is changed. Not in the new window: the tempo-sync / free-run / phase options of the modulation pedals (they keep their defaults or whatever the saved project has) and the link-group feature.

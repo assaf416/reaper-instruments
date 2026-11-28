@@ -43,3 +43,6 @@ If you don't have the Tukan package yet: **Extensions -> ReaPack -> Import repos
 ## Credits
 
 See [CREDITS.md](CREDITS.md).
+
+## The window
+`Install-BassRig.ps1` also runs `..\Controllers\Patch-RigUI.ps1`, which replaces the plugin's own window with the dark panel window of the other instruments (`..\Controllers\RigUI.jsfx-inc`): AMP knobs with the input compressor and make-up gain, input order, amp / cabinet / mic cells, noise gate, the rig-preset display, and a pedal chain (wah, distortion, EQ filter, phaser, flanger, chorus, DI mixer) with ON / BYPASS, knobs and `<` `>` buttons to change the order. The sound engine and all sliders are still the plugin's own. Only the local copy is changed. Not in the new window: the tempo-sync / free-run / phase options of the modulation pedals and the link-group feature.
