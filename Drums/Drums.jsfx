@@ -196,12 +196,8 @@ function assign_note(pb, np, piece, note)
   pb[piece] = note;
 );
 
-@slider
-rv_fb = 0.7 + slider3 * 0.28;
-rv_damp = slider4 * 0.4;
-rv_wet = slider2 * 3;
-
-slider1 != loaded ? (
+// sample loader as a function: called from @slider and checked in @block, because a change made in the UI does not always run @slider
+function pn_load() (
   loaded = slider1;
   kit = slider1;
   kit_ok = 0;
@@ -273,6 +269,14 @@ slider1 != loaded ? (
   );
   maps_dirty = 1;
 );
+function pn_chk() ( (slider1 != loaded && !pn_busy) ? ( pn_busy = 1; pn_load(); pn_busy = 0; ); );   // never two loads at once (@slider and @block run on different threads)
+
+@slider
+rv_fb = 0.7 + slider3 * 0.28;
+rv_damp = slider4 * 0.4;
+rv_wet = slider2 * 3;
+
+pn_chk();
 
 @serialize
 // per-kit MIDI note maps and CC maps are saved with the project
@@ -281,6 +285,7 @@ file_mem(0, ccmap, 15);
 maps_dirty = 1;
 
 @block
+pn_chk();
 maps_dirty ? (
   bi = 0; loop(128, inmap[bi] = -1; bi += 1; );
   bi = 0;

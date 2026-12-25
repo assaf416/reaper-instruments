@@ -1,4 +1,4 @@
-﻿desc:416-Mellotron - Three Tape Sampler (DecenTron) v2.0
+desc:416-Mellotron - Three Tape Sampler (DecenTron) v2.0
 // Real Mellotron tape sounds from the DecenTron library (24 tape sets), three tapes at once.
 // Samples are read from  <REAPER resource path>/Data/DecenTron/<TapeSet>/<Note>.wav
 // (a folder junction to "Documents\DecentSampler\DecenTron 1.0.0\Samples").
@@ -75,7 +75,7 @@ pk1 = pk2 = pk3 = pkm = 0;
 
 // --- clickable controls for the graphic UI (hit rect + value range) ---
 // layout per control (9 values): x, y, w, h, min, max, slider#, step, default
-ctl = 1800; NC = 10;
+ctl = 1800; NCTL = 10;
 gdrag = -1; glmd = 0;
 cn = 0;
 cb = 0;
@@ -107,7 +107,8 @@ function sat(x, a)
   (e - 1) / (e + 1);
 );
 
-@slider
+// the @slider code as a function: called from @slider and checked in @block, because a change made in the UI does not always run @slider
+function sl_body() (
 tune_f = 2 ^ (slider13 / 1200);
 // equal-power pan gains
 pn = slider7 / 100; pl1 = cos((pn + 1) * $pi / 4) * 1.414; pr1 = sin((pn + 1) * $pi / 4) * 1.414;
@@ -156,8 +157,15 @@ loop(3,
   );
   ti += 1;
 );
+);
+function sl_run() ( sl_busy = 1; sl_body(); sl_busy = 0; );
+function sl_chk() ( (((slider1 != loaded[0] || slider2 != loaded[1] || slider3 != loaded[2]) || sl_dirty) && !sl_busy) ? ( sl_dirty = 0; sl_run(); ); );   // never two loads at once (@slider and @block run on different threads)
+
+@slider
+sl_busy ? (sl_dirty = 1) : sl_run();
 
 @block
+sl_chk();
 while (midirecv(offs, m1, m2, m3)) (
   st = m1 & 0xF0;
   rct = rc_decode(m1, m2, m3);
@@ -324,7 +332,7 @@ gmd && !glmd ? (
   );
   // knobs
   gci = 0;
-  loop(NC,
+  loop(NCTL,
     gco = ctl + gci * 9; ml_pos(gci);
     (mouse_x >= kx - 28 && mouse_x < kx + 28 && mouse_y >= ky - 28 && mouse_y < ky + 24) ? (
       gnow = time_precise();
@@ -343,7 +351,7 @@ gmd && gdrag >= 0 ? (
 );
 mouse_wheel != 0 ? (
   gci = 0;
-  loop(NC,
+  loop(NCTL,
     gco = ctl + gci * 9; ml_pos(gci);
     (mouse_x >= kx - 28 && mouse_x < kx + 28 && mouse_y >= ky - 28 && mouse_y < ky + 24) ? (
       gv = slider(gco[6]) + (mouse_wheel > 0 ? 1 : -1) * max(gco[7], (gco[5] - gco[4]) * 0.04);
@@ -425,7 +433,7 @@ gfx_set(0.36, 0.82, 0.5, 1); gfx_rect(840, 450, min(1, pkm) * 130, 6);
 
 // ====================== knobs ======================
 gci = 0;
-loop(NC,
+loop(NCTL,
   gco = ctl + gci * 9; ml_pos(gci);
   gv = slider(gco[6]);
   (gci < 6 && gci % 2 == 1) ? sprintf(#gs, "%+d", gv) : gci == 9 ? sprintf(#gs, "%+d ct", gv) : sprintf(#gs, "%d%%", floor(gv * 100 + 0.5));

@@ -54,7 +54,7 @@ $sb = New-Object Text.StringBuilder
 $k = 0
 foreach ($t in $tracks) {
   $k++; $i = 0
-  [void]$sb.Append("  <TRACK`n    NAME `"$($t.name)`"`n    VOLPAN $($t.vol) $($t.pan) -1 -1 1`n    NCHAN 2`n    <FXCHAIN`n")
+  [void]$sb.Append("  <TRACK`n    NAME `"$($t.name)`"`n    VOLPAN $($t.vol) $($t.pan) -1 -1 1`n    NCHAN 2`n    REC $(if ($t.notes) { 1 } else { 0 }) 5088 1 0 0 0 0 0`n    <FXCHAIN`n")
   if ($ShowFx) { [void]$sb.Append("      SHOW 1`n      LASTSEL 0`n") }
   foreach ($e in $t.fx) {
     [void]$sb.Append("      <JS `"$($e[0])`" `"`"`n        $($e[1])`n      >`n")

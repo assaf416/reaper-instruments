@@ -1,0 +1,244 @@
+desc:Chord Display - big, accurate chord names of the notes on this track v1.0
+tags:analyzer midi chords
+// Shows the chord that the MIDI on its track plays, as big as the window allows, with a full chord symbol:
+// triads, sevenths, 6/9/11/13 chords, sus / add chords, altered chords (b9 #9 #11 b13 b5 #5), diminished / half-diminished,
+// slash chords (inversions) and power chords - e.g.  Em9  A13  Amaj7  Bm7  Am7  G  B13#9  C7b9  F#m7b5  Dsus4  Cmaj9.
+// Insert it on the track that plays the chords (before the instrument) or feed it with MIDI sends. MIDI passes through unchanged.
+// Notes are held for a moment after they are released (HOLD), so rolled chords and arpeggios are named as one chord;
+// the sustain pedal (CC64) keeps them. DEMO runs through example chords so you can see the naming without playing.
+import MusicLib.jsfx-inc
+
+slider1:0<0,1,1>-Accidentals (0 flats Bb Eb Ab Db, 1 sharps)
+slider2:250<0,2000,10>-Hold after release (ms)
+slider3:1<0,1,1>-Slash chords (show the bass note)
+slider4:0<0,1,1>-Demo (cycle through example chords)
+
+in_pin:none
+out_pin:none
+
+@init
+CNA = 30000; CNS = 30200; CNB = 30400; CNT = 30500;
+cn_pedal = 0; cn_mask = 0; cn_bass = -1; cn_active = 0; cn_hist_n = 0; cn_dirty = 1; cn_root = -1; cn_ntones = 0;
+strcpy(#cn_name, ""); strcpy(#cn_notes, ""); strcpy(#cn_h0, ""); strcpy(#cn_h1, ""); strcpy(#cn_h2, ""); strcpy(#cn_h3, ""); strcpy(#cn_h4, ""); strcpy(#cn_h5, ""); strcpy(#cn_h6, ""); strcpy(#cn_h7, "");
+cn_dm_i = -1; cn_dm_t = 0;
+
+function cn_root_name(pc, dst) (
+  pc = mod12(pc);
+  slider1 ? pc_name(pc, dst) : (
+    pc == 1 ? strcpy(dst, "Db") : (pc == 3 ? strcpy(dst, "Eb") : (pc == 6 ? strcpy(dst, "F#") : (pc == 8 ? strcpy(dst, "Ab") : (pc == 10 ? strcpy(dst, "Bb") : pc_name(pc, dst)))))
+  );
+);
+function cn_has(rel, i) ( (rel >> i) & 1; );
+
+// chord suffix for the notes `rel` (pitch classes relative to the root). Writes #cn_suf, returns a "complexity" penalty (lower = more plausible reading)
+function cn_build(rel) local(t_min, t_maj, p5, d5, a5, b7, M7, bb7, n9, b9, n11, n13, sev, pen, na, minor, major, dimq, isus, num, ext, c) (
+  strcpy(#cn_suf, ""); strcpy(#cn_alt, ""); pen = 0; na = 0;
+  t_min = cn_has(rel, 3); t_maj = cn_has(rel, 4); p5 = cn_has(rel, 7); d5 = cn_has(rel, 6); a5 = cn_has(rel, 8);
+  b7 = cn_has(rel, 10); M7 = cn_has(rel, 11);
+  bb7 = cn_has(rel, 9) && d5 && t_min && !b7 && !M7 && !p5;
+  n9 = cn_has(rel, 2); b9 = cn_has(rel, 1); n11 = cn_has(rel, 5); n13 = cn_has(rel, 9) && !bb7;
+  sev = b7 || M7 || bb7;
+  minor = t_min && !t_maj; major = t_maj; isus = !t_min && !t_maj;
+  dimq = minor && d5 && !p5;
+  // ---- the body: quality + number
+  dimq ? (
+    bb7 ? strcat(#cn_suf, "dim7") : ( b7 ? strcat(#cn_suf, "m7b5") : strcat(#cn_suf, "dim") );
+    n9 ? ( strcat(#cn_alt, "9,"); pen += 1; );
+    n11 ? ( strcat(#cn_alt, "11,"); pen += 1; );
+    cn_has(rel, 8) ? ( strcat(#cn_alt, "b13,"); pen += 2; );
+    pen += 0.5;
+  ) : (
+    minor ? ( M7 ? strcat(#cn_suf, "m(maj") : strcat(#cn_suf, "m") );
+    // number
+    sev ? (
+      num = n13 ? "13" : ((n11 && !isus) ? "11" : ((n9 && !(isus && !n11 && 0)) ? "9" : "7"));
+      (isus && n11) ? ( num = n13 ? "13" : (n9 ? "9" : "7"); );                 // the 11 is the sus4 itself
+      (isus && !n11 && n9) ? ( num = n13 ? "13" : "7"; );                          // the 9 is the sus2
+      M7 ? ( minor ? 0 : strcat(#cn_suf, "maj"); strcat(#cn_suf, num); ) : strcat(#cn_suf, num);
+      (M7 && b7) ? (pen += 3);
+      n13 ? (pen += 1.2) : ( (n11 && !isus) ? (pen += 1.2) : ( (n9 && !(isus && !n11)) ? (pen += 1) : 0 ); );
+      M7 && minor ? strcat(#cn_suf, ")");
+    ) : (
+      n13 ? ( n9 ? ( strcat(#cn_suf, "6/9"); pen += 1; ) : strcat(#cn_suf, "6") ) : 0;
+      (!n13 && n9 && !isus) ? ( strcat(#cn_suf, minor ? "(add9)" : "add9"); pen += 1; );
+      (n11 && !isus && !(n13 && 0)) ? ( strcat(#cn_suf, "add11"); pen += 1.5; );
+      (!n13 && !n9 && !n11 && !isus && !t_min && t_maj) ? 0;
+    );
+    // sus / power / missing third
+    isus ? (
+      n11 ? ( strcat(#cn_suf, "sus4"); pen += 1; ) :
+      (n9 ? ( strcat(#cn_suf, "sus2"); pen += 1; ) :
+      ( (p5 && !sev) ? ( strcat(#cn_suf, "5"); ) : ( strcat(#cn_suf, "(no3)"); pen += 2; ); ));
+    );
+    // alterations
+    (t_min && t_maj) ? ( strcat(#cn_alt, "#9,"); pen += 2; );
+    b9 ? ( strcat(#cn_alt, "b9,"); pen += 2; );
+    (cn_has(rel, 6) && p5) ? ( strcat(#cn_alt, "#11,"); pen += 2; );
+    (cn_has(rel, 6) && !p5) ? ( strcat(#cn_alt, "b5,"); pen += 2; );
+    (a5 && p5) ? ( strcat(#cn_alt, "b13,"); pen += 2; );
+    (a5 && !p5) ? ( strcat(#cn_alt, "#5,"); pen += 1.5; );
+  );
+  // alterations: one is appended directly (G7b9), several go into brackets (G7(b9,#9))
+  strlen(#cn_alt) > 0 ? (
+    strcpy_substr(#cn_a2, #cn_alt, 0, strlen(#cn_alt) - 1);                  // drop the last comma
+    c = 0; na = 1; ext = 0; while (ext < strlen(#cn_a2)) ( (str_getchar(#cn_a2, ext) == 44) ? (na += 1); ext += 1; );
+    na == 1 ? strcat(#cn_suf, #cn_a2) : ( strcat(#cn_suf, "("); strcat(#cn_suf, #cn_a2); strcat(#cn_suf, ")"); );
+  );
+  pen;
+);
+
+// name for the pitch-class set `mask` (absolute) with bass pitch class `bass` -> #cn_name, cn_root, cn_ntones
+function cn_detect(mask, bass) local(r, rel, pen, best, br, bs, n) (
+  cn_ntones = pop12(mask); cn_root = -1; strcpy(#cn_name, "");
+  cn_ntones == 0 ? 0 :
+  cn_ntones == 1 ? ( cn_root = bass >= 0 ? bass : 0; r = 0; loop(12, ((mask >> r) & 1) ? (cn_root = r); r += 1; ); cn_root = bass >= 0 && ((mask >> bass) & 1) ? bass : cn_root; cn_root_name(cn_root, #cn_name); ) :
+  cn_ntones == 2 && ((rotr12(mask, bass >= 0 ? bass : 0) >> 7) & 1) && bass >= 0 ? ( cn_root = bass; cn_root_name(bass, #cn_name); strcat(#cn_name, "5"); ) : (
+    best = 1000; br = -1; r = 0;
+    loop(12,
+      ((mask >> r) & 1) ? (
+        rel = rotr12(mask, r); pen = cn_build(rel) + ((bass >= 0 && r != bass) ? 0.8 : 0) + ((cn_ntones == 2) ? 3 : 0);
+        pen < best ? ( best = pen; br = r; strcpy(#cn_bsuf, #cn_suf); );
+      );
+      r += 1;
+    );
+    cn_root = br; cn_root_name(br, #cn_name); strcat(#cn_name, #cn_bsuf);
+    // slash chord: the bass is a chord tone but not the root
+    (slider3 && bass >= 0 && bass != br && ((mask >> bass) & 1)) ? ( strcat(#cn_name, "/"); cn_root_name(bass, #cn_t2); strcat(#cn_name, #cn_t2); );
+  );
+);
+function cn_ivl(i, rel, dst) local(sev) (
+  sev = cn_has(rel, 10) || cn_has(rel, 11);
+  i == 0 ? strcpy(dst, "R"); i == 1 ? strcpy(dst, "b9"); i == 2 ? strcpy(dst, sev ? "9" : "9");
+  i == 3 ? strcpy(dst, cn_has(rel, 4) ? "#9" : "b3"); i == 4 ? strcpy(dst, "3"); i == 5 ? strcpy(dst, (cn_has(rel, 3) || cn_has(rel, 4)) ? "11" : "4");
+  i == 6 ? strcpy(dst, cn_has(rel, 7) ? "#11" : "b5"); i == 7 ? strcpy(dst, "5"); i == 8 ? strcpy(dst, cn_has(rel, 7) ? "b13" : "#5");
+  i == 9 ? strcpy(dst, sev ? "13" : (cn_has(rel, 6) && cn_has(rel, 3) ? "bb7" : "6")); i == 10 ? strcpy(dst, "b7"); i == 11 ? strcpy(dst, "7");
+);
+// self-test chords: pitches
+function cn_demo_set(i, dst) (
+  i == 0 ? ( CNT[0] = 52; CNT[1] = 55; CNT[2] = 59; CNT[3] = 62; CNT[4] = 66; CNT[5] = -1; );          // Em9
+  i == 1 ? ( CNT[0] = 45; CNT[1] = 55; CNT[2] = 61; CNT[3] = 66; CNT[4] = -1; );                         // A13
+  i == 2 ? ( CNT[0] = 45; CNT[1] = 52; CNT[2] = 56; CNT[3] = 61; CNT[4] = -1; );                         // Amaj7
+  i == 3 ? ( CNT[0] = 47; CNT[1] = 57; CNT[2] = 62; CNT[3] = 66; CNT[4] = -1; );                         // Bm7
+  i == 4 ? ( CNT[0] = 45; CNT[1] = 52; CNT[2] = 55; CNT[3] = 60; CNT[4] = -1; );                         // Am7
+  i == 5 ? ( CNT[0] = 43; CNT[1] = 50; CNT[2] = 55; CNT[3] = 59; CNT[4] = 62; CNT[5] = -1; );            // G
+  i == 6 ? ( CNT[0] = 47; CNT[1] = 57; CNT[2] = 62; CNT[3] = 63; CNT[4] = 68; CNT[5] = -1; );            // B13#9
+  i == 7 ? ( CNT[0] = 48; CNT[1] = 52; CNT[2] = 58; CNT[3] = 61; CNT[4] = -1; );                         // C7b9
+  i == 8 ? ( CNT[0] = 42; CNT[1] = 45; CNT[2] = 48; CNT[3] = 52; CNT[4] = -1; );                         // F#m7b5
+  i == 9 ? ( CNT[0] = 50; CNT[1] = 55; CNT[2] = 57; CNT[3] = -1; );                                      // Dsus4
+  i == 10 ? ( CNT[0] = 48; CNT[1] = 55; CNT[2] = 59; CNT[3] = 62; CNT[4] = 64; CNT[5] = -1; );           // Cmaj9
+  i == 11 ? ( CNT[0] = 41; CNT[1] = 44; CNT[2] = 48; CNT[3] = 52; CNT[4] = -1; );                        // Fm(maj7)
+  i == 12 ? ( CNT[0] = 48; CNT[1] = 52; CNT[2] = 57; CNT[3] = 62; CNT[4] = -1; );                        // C6/9
+  i == 13 ? ( CNT[0] = 50; CNT[1] = 53; CNT[2] = 57; CNT[3] = 60; CNT[4] = 65; CNT[5] = -1; );           // Dm11
+  i == 14 ? ( CNT[0] = 43; CNT[1] = 47; CNT[2] = 50; CNT[3] = 57; CNT[4] = -1; );                        // Gadd9
+  i == 15 ? ( CNT[0] = 40; CNT[1] = 47; CNT[2] = 52; CNT[3] = 56; CNT[4] = 59; CNT[5] = -1; );           // E  (E B E G# B)
+  i == 16 ? ( CNT[0] = 52; CNT[1] = 55; CNT[2] = 60; CNT[3] = -1; );                                     // C/E
+  i == 17 ? ( CNT[0] = 46; CNT[1] = 50; CNT[2] = 56; CNT[3] = 59; CNT[4] = -1; );                         // Bb7#9
+  i == 18 ? ( CNT[0] = 38; CNT[1] = 45; CNT[2] = -1; );                                                  // D5
+  i == 19 ? ( CNT[0] = 48; CNT[1] = 52; CNT[2] = 56; CNT[3] = -1; );                                     // Caug
+);
+NDEMO = 20;
+function cn_names_of(i) local(k, m, lo) (
+  cn_demo_set(i, 0); k = 0; m = 0; lo = 200;
+  while (CNT[k] >= 0) ( m = m | (1 << (CNT[k] % 12)); lo = min(lo, CNT[k]); k += 1; );
+  cn_detect(m, lo % 12);
+);
+
+@block
+now_ = time_precise();
+while (midirecv(off_, m1_, m2_, m3_)) (
+  midisend(off_, m1_, m2_, m3_);
+  st_ = m1_ & 0xF0;
+  (st_ == 0x90 && m3_ > 0) ? ( CNA[m2_] = 1000000000; CNS[m2_] = 0; ) :
+  ((st_ == 0x80 || st_ == 0x90) ? ( cn_pedal ? (CNS[m2_] = 1) : (CNA[m2_] = now_ + slider2 / 1000); ) :
+  ((st_ == 0xB0 && m2_ == 64) ? (
+    m3_ >= 64 ? (cn_pedal = 1) : ( cn_pedal = 0; i_ = 0; loop(128, CNS[i_] ? ( CNS[i_] = 0; CNA[i_] = now_ + slider2 / 1000; ); i_ += 1; ); );
+  ) : ((st_ == 0xB0 && m2_ == 123) ? ( i_ = 0; loop(128, CNA[i_] = 0; CNS[i_] = 0; i_ += 1; ); ) : 0)));
+);
+// the notes that count right now
+slider4 ? (
+  // demo: a new example chord every 1.6 seconds
+  (now_ - cn_dm_t > 1.6 || cn_dm_i < 0) ? ( cn_dm_t = now_; cn_dm_i = (cn_dm_i + 1) % NDEMO; cn_demo_set(cn_dm_i, 0); i_ = 0; loop(128, CNA[i_] = 0; i_ += 1; ); k_ = 0; while (CNT[k_] >= 0) ( CNA[CNT[k_]] = 1000000000; k_ += 1; ); );
+) : ( cn_dm_i >= 0 ? ( i_ = 0; loop(128, CNA[i_] = 0; i_ += 1; ); cn_dm_i = -1; ); );
+m_ = 0; lo_ = -1; n_ = 0; p_ = 0;
+loop(128, CNA[p_] > now_ ? ( m_ = m_ | (1 << (p_ % 12)); lo_ < 0 ? (lo_ = p_); n_ += 1; ); p_ += 1; );
+(m_ != cn_mask || (lo_ % 12) != cn_bass || (lo_ < 0 && cn_bass >= 0)) ? (
+  cn_mask = m_; cn_bass = lo_ >= 0 ? lo_ % 12 : -1; cn_low = lo_;
+  m_ != 0 ? (
+    cn_detect(cn_mask, cn_bass); cn_active = 1;
+    // history of chord changes with their position
+    strcmp(#cn_name, #cn_h0) != 0 ? (
+      strcpy(#cn_h7, #cn_h6); strcpy(#cn_h6, #cn_h5); strcpy(#cn_h5, #cn_h4); strcpy(#cn_h4, #cn_h3); strcpy(#cn_h3, #cn_h2); strcpy(#cn_h2, #cn_h1); strcpy(#cn_h1, #cn_h0); strcpy(#cn_h0, #cn_name);
+      k_ = 7; loop(7, CNB[k_] = CNB[k_ - 1]; k_ -= 1; ); CNB[0] = beat_position; cn_hist_n += 1;
+    );
+  ) : ( cn_active = 0; );
+);
+
+@gfx 1000 470
+gfx_clear = 0x181614;
+ui_begin();
+// ---------------------------------------------------------------- header
+gfx_setfont(1, "Arial", 30, 98);
+gfx_set(0.96, 0.62, 0.18, 1); gfx_x = 20; gfx_y = 14; gfx_drawstr("CHORD");
+gfx_set(1, 1, 1, 1); gfx_x = 118; gfx_y = 14; gfx_drawstr("DISPLAY");
+gfx_setfont(1, "Arial", 12);
+gfx_set(0.6, 0.6, 0.62, 1); gfx_x = 22; gfx_y = 54; gfx_drawstr("the chord that the MIDI on this track plays - extensions, alterations, slash chords");
+gfx_x = 22; gfx_y = 70; gfx_drawstr("insert before the instrument; MIDI passes through unchanged");
+// controls
+ui_btn(560, 14, 120, 30, slider1 ? "SHARPS  C# F#" : "FLATS  Bb Eb", 0, 0.35, 0.6, 0.95) ? ui_setsl(1, !slider1);
+ui_btn(690, 14, 130, 30, slider3 ? "SLASH: ON" : "SLASH: OFF", slider3, 0.36, 0.82, 0.5) ? ui_setsl(3, !slider3);
+ui_btn(830, 14, 150, 30, slider4 ? "DEMO: RUNNING" : "DEMO", slider4, 0.95, 0.38, 0.5) ? ui_setsl(4, !slider4);
+gfx_set(0.6, 0.6, 0.62, 1); gfx_setfont(1, "Arial", 11); gfx_x = 560; gfx_y = 56; gfx_drawstr("HOLD after release");
+sprintf(#t_, "%d ms", slider2); ui_knob(2, 680, 74, 0, 2000, 10, 0.68, 0.48, 0.92, "", #t_);
+gfx_setfont(1, "Arial", 12);
+
+// ---------------------------------------------------------------- the chord, as big as fits
+gfx_set(0.055, 0.04, 0.025, 1); gfx_rect(20, 100, 960, 200); gfx_set(0.25, 0.2, 0.12, 1); gfx_rect(20, 100, 960, 200, 0);
+strlen(#cn_name) > 0 ? (
+  sz_ = 190; fit_ = 0;
+  loop(14, !fit_ ? ( gfx_setfont(1, "Courier New", sz_, 98); gfx_measurestr(#cn_name, w_, h_); (w_ <= 900 && h_ <= 190) ? fit_ = 1 : sz_ = sz_ * 0.86; ); );
+  gfx_setfont(1, "Courier New", sz_, 98); gfx_measurestr(#cn_name, w_, h_);
+  cn_active ? gfx_set(1, 0.72, 0.25, 1) : gfx_set(0.5, 0.4, 0.2, 1);
+  gfx_x = 500 - w_ / 2; gfx_y = 200 - h_ / 2; gfx_drawstr(#cn_name);
+) : (
+  gfx_setfont(1, "Arial", 26, 98); gfx_set(0.5, 0.5, 0.54, 1); ui_ctext(500, 188, "play a chord ...");
+);
+gfx_setfont(1, "Arial", 12);
+// note names
+strcpy(#cn_nl, ""); k_ = 0;
+loop(128, (CNA[k_] > time_precise()) ? ( note_name(k_, #t_); strcat(#cn_nl, #t_); strcat(#cn_nl, "  "); ); k_ += 1; );
+gfx_set(0.75, 0.75, 0.78, 1); gfx_setfont(1, "Arial", 13, 98);
+cn_active ? ui_text(32, 106, #cn_nl) : ( gfx_set(0.5, 0.5, 0.54, 1); ui_text(32, 106, "(no notes held - last chord shown)"); );
+gfx_setfont(1, "Arial", 12);
+slider4 ? ( gfx_set(0.95, 0.38, 0.5, 1); sprintf(#t_, "DEMO %d / %d", cn_dm_i + 1, NDEMO); ui_text(880, 106, #t_); );
+
+// ---------------------------------------------------------------- chord tones
+ui_panel(20, 308, 960, 80, "CHORD TONES", 0.25, 0.72, 0.88);
+cn_root >= 0 && cn_mask ? (
+  rel_ = rotr12(cn_mask, cn_root); i_ = 0; x_ = 34;
+  loop(12,
+    ((rel_ >> i_) & 1) ? (
+      cn_ivl(i_, rel_, #iv_); pc_ = mod12(cn_root + i_);
+      (i_ == 0) ? gfx_set(0.96, 0.62, 0.18, 1) : ((i_ == 3 || i_ == 4) ? gfx_set(0.36, 0.82, 0.5, 1) : ((i_ == 7) ? gfx_set(0.35, 0.6, 0.95, 1) : ((i_ == 10 || i_ == 11) ? gfx_set(0.95, 0.38, 0.5, 1) : gfx_set(0.68, 0.48, 0.92, 1))));
+      gfx_rect(x_, 332, 66, 46);
+      gfx_set(0.07, 0.07, 0.08, 1); gfx_setfont(1, "Arial", 22, 98); cn_root_name(pc_, #t_); ui_ctext(x_ + 33, 334, #t_);
+      gfx_setfont(1, "Arial", 13, 98); ui_ctext(x_ + 33, 361, #iv_); x_ += 72;
+    );
+    i_ += 1;
+  );
+  gfx_setfont(1, "Arial", 12);
+);
+
+// ---------------------------------------------------------------- history
+ui_panel(20, 396, 960, 66, "LAST CHORDS", 0.96, 0.62, 0.18);
+k_ = 0;
+loop(8,
+  k_ == 0 ? strcpy(#t_, #cn_h0) : k_ == 1 ? strcpy(#t_, #cn_h1) : k_ == 2 ? strcpy(#t_, #cn_h2) : k_ == 3 ? strcpy(#t_, #cn_h3) : k_ == 4 ? strcpy(#t_, #cn_h4) : k_ == 5 ? strcpy(#t_, #cn_h5) : k_ == 6 ? strcpy(#t_, #cn_h6) : strcpy(#t_, #cn_h7);
+  strlen(#t_) > 0 ? (
+    gfx_setfont(1, "Arial", 20, 98); k_ == 0 ? gfx_set(1, 0.72, 0.25, 1) : gfx_set(0.7, 0.7, 0.74, 1);
+    ui_text(32 + k_ * 118, 418, #t_);
+    gfx_setfont(1, "Arial", 11); gfx_set(0.5, 0.52, 0.56, 1);
+    ts_num > 0 ? ( sprintf(#t2_, "bar %d.%d", floor(CNB[k_] / ts_num) + 1, floor(CNB[k_] % ts_num) + 1); ui_text(32 + k_ * 118, 444, #t2_); );
+  );
+  k_ += 1;
+);
+gfx_setfont(1, "Arial", 12);

@@ -121,7 +121,8 @@ function tanhx(x)
   (e - 1) / (e + 1);
 );
 
-@slider
+// the @slider code as a function: called from @slider and checked in @block, because a change made in the UI does not always run @slider
+function sl_body() (
 rv_wet = slider3 * 3;
 rv_fb = 0.7 + slider4 * 0.28;
 rv_damp = 0.3;
@@ -236,8 +237,15 @@ rel_m = slider7;
   mh > 0 ? file_close(mh);
   fh > 0 ? file_close(fh);
 );
+);
+function sl_run() ( sl_busy = 1; sl_body(); sl_busy = 0; );
+function sl_chk() ( (((slider1 != lb || slider2 != lp) || sl_dirty) && !sl_busy) ? ( sl_dirty = 0; sl_run(); ); );   // never two loads at once (@slider and @block run on different threads)
+
+@slider
+sl_busy ? (sl_dirty = 1) : sl_run();
 
 @block
+sl_chk();
 while (midirecv(boffs, m1, m2, m3)) (
   bst = m1 & 0xF0;
   rct = rc_decode(m1, m2, m3);

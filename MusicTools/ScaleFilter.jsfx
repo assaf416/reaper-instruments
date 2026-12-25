@@ -1,0 +1,211 @@
+desc:Scale Filter - transpose, velocity and scale / chord key limiter for MIDI v1.0
+tags:processor midi scale transpose
+// A MIDI filter for the notes that pass through its track:
+//   * raise / lower the notes: octaves and semitones, and the velocity (offset and scale),
+//   * ALL keys pass, or the keys are limited to a SCALE (Major, Dorian, Phrygian, Lydian, Mixolydian, Minor, Locrian, Melodic minor,
+//     Harmonic minor, pentatonics, blues, whole tone) - notes outside the scale are snapped to the nearest scale note or muted,
+//   * or the keys follow the CHORD the song is on - from a chord chart typed as  /Am/F/C/G/  that follows the project bars, or learned
+//     from chord notes that arrive on a chord-feed MIDI channel (send the chord track here and remap its channel to the feed channel).
+//     The keys can be limited to the chord tones, to the scale that fits the chord, or to the key scale.
+// Notes that were snapped always end with the right note-off; everything that is not a note (CC, pitch bend ...) passes through.
+import MusicLib.jsfx-inc
+
+slider1:0<0,3,1>-Mode (0 all keys, 1 scale, 2 chord chart, 3 chord feed)
+slider2:0<0,11,1>-Key
+slider3:0<0,12,1>-Scale
+slider4:1<0,3,1>-Out-of-scale notes (0 down, 1 nearest, 2 up, 3 mute)
+slider5:1<0,2,1>-Chord keys (0 chord tones, 1 chord scale, 2 key scale)
+slider6:0<-3,3,1>-Octaves
+slider7:0<-12,12,1>-Semitones
+slider8:0<-60,60,1>-Velocity offset
+slider9:100<25,200,1>-Velocity scale (%)
+slider10:16<1,16,1>-Chord feed channel
+
+in_pin:none
+out_pin:none
+
+@init
+SFM = 31000; SFF = 33100; SFA = 33300; SFX = 33500;
+strcpy(#sf_chords, "/Am/F/C/G/"); sf_reparse = 1; sf_ncount = 0; sf_cname_ok = 0;
+strcpy(#sf_cname, ""); strcpy(#sf_last, "");
+i_ = 0; loop(2048, SFM[i_] = -1; i_ += 1; );
+SFX[0] = 2741; SFX[1] = 1709; SFX[2] = 1451; SFX[3] = 2773; SFX[4] = 1717; SFX[5] = 1453; SFX[6] = 1387; SFX[7] = 2733; SFX[8] = 2477;
+SFX[9] = 1193; SFX[10] = 661; SFX[11] = 1257; SFX[12] = 1365;
+function sf_scale_name(i, d) (
+  i == 0 ? strcpy(d, "Major (Ionian)"); i == 1 ? strcpy(d, "Dorian"); i == 2 ? strcpy(d, "Phrygian"); i == 3 ? strcpy(d, "Lydian");
+  i == 4 ? strcpy(d, "Mixolydian"); i == 5 ? strcpy(d, "Minor (Aeolian)"); i == 6 ? strcpy(d, "Locrian"); i == 7 ? strcpy(d, "Melodic Minor");
+  i == 8 ? strcpy(d, "Harmonic Minor"); i == 9 ? strcpy(d, "Minor Pentatonic"); i == 10 ? strcpy(d, "Major Pentatonic"); i == 11 ? strcpy(d, "Blues");
+  i == 12 ? strcpy(d, "Whole Tone");
+);
+function sf_mode_name(i, d) ( i == 0 ? strcpy(d, "ALL KEYS"); i == 1 ? strcpy(d, "SCALE"); i == 2 ? strcpy(d, "CHORD CHART"); i == 3 ? strcpy(d, "CHORD FEED"); );
+function sf_act_name(i, d) ( i == 0 ? strcpy(d, "SNAP DOWN"); i == 1 ? strcpy(d, "SNAP NEAREST"); i == 2 ? strcpy(d, "SNAP UP"); i == 3 ? strcpy(d, "MUTE"); );
+function sf_res_name(i, d) ( i == 0 ? strcpy(d, "CHORD TONES"); i == 1 ? strcpy(d, "CHORD SCALE"); i == 2 ? strcpy(d, "KEY SCALE"); );
+strcpy(#m_mode, "ALL KEYS (no limit)|SCALE|CHORD CHART (typed bars)|CHORD FEED (chord notes on a channel)");
+strcpy(#m_key, "C|C#|D|D#|E|F|F#|G|G#|A|A#|B");
+strcpy(#m_scale, "");
+i_ = 0; loop(13, sf_scale_name(i_, #nm_t); strcat(#m_scale, #nm_t); i_ < 12 ? strcat(#m_scale, "|"); i_ += 1; );
+strcpy(#m_act, "SNAP DOWN|SNAP NEAREST|SNAP UP|MUTE");
+strcpy(#m_res, "CHORD TONES|CHORD SCALE|KEY SCALE");
+strcpy(#m_ex, "Pop  C - G - Am - F|Minor  Am - F - C - G|Blues in A (12 bars)|Jazz  Dm7 - G7 - Cmaj7|Andalusian  Am - G - F - E");
+
+// scale that fits one chord (relative mask -> absolute for the root)
+function sf_chord_scale(root, rel) local(m) (
+  m = 0;
+  (rel & 16) ? ( m = (rel & 8) ? SCM[8] : ((rel & 1024) ? SCM[5] : SCM[0]); ) :
+  (rel & 8) ? ( m = ((rel & 64) && !(rel & 128)) ? SCM[3] : ((rel & 512) ? SCM[2] : ((rel & 1024) ? SCM[2] : SCM[1])); ) : ( m = SCM[0]; );
+  rotl12(m, root);
+);
+// absolute mask of the keys allowed for a chord (root, relative chord mask)
+function sf_chord_keys(root, rel) local(tones) (
+  tones = rotl12(rel, root);
+  slider5 == 0 ? tones : (slider5 == 1 ? (sf_chord_scale(root, rel) | tones) : rotl12(SFX[slider3], slider2));
+);
+// the allowed keys for this moment -> sf_allow (absolute 12 bit mask), sf_cname for the display
+function sf_update() local(bpb, bar, pos, b, cnt, k, j, t, m, p) (
+  sf_have_chord = 0; strcpy(#sf_cname, "");
+  sf_allow = rotl12(SFX[slider3], slider2);
+  slider1 == 2 && cp_nsrc > 0 ? (
+    bpb = ts_num > 0 ? ts_num : 4; bar = floor(beat_position / bpb); pos = beat_position - bar * bpb; b = bar % cp_nsrc; b < 0 ? (b += cp_nsrc);
+    cnt = 0; k = 0; loop(cp_ntok, TK_BAR[k] == b ? (cnt += 1); k += 1; );
+    j = min(cnt - 1, floor(pos / (bpb / max(cnt, 1)))); t = 0; k = 0; sf_ti = -1;
+    loop(cp_ntok, TK_BAR[k] == b ? ( t == j ? (sf_ti = k); t += 1; ); k += 1; );
+    sf_ti >= 0 ? (
+      sf_allow = sf_chord_keys(TK_ROOT[sf_ti], TK_MASK[sf_ti]); sf_have_chord = 1;
+      chord_label(TK_ROOT[sf_ti], TK_MASK[sf_ti], #sf_cname);
+    );
+  );
+  slider1 == 3 ? (
+    m = 0; p = 0; sf_low = -1;
+    loop(128, SFF[p] > 0 ? ( m = m | (1 << (p % 12)); sf_low < 0 ? (sf_low = p); ); p += 1; );
+    m != 0 ? (
+      chord_detect(m, sf_low >= 0 ? sf_low % 12 : -1);
+      cd_q >= 0 ? (
+        sf_allow = sf_chord_keys(cd_root, QMASK[cd_q]); sf_have_chord = 1; chord_label(cd_root, QMASK[cd_q], #sf_cname);
+      ) : (
+        sf_allow = slider5 == 2 ? sf_allow : (m | (slider5 == 1 ? sf_allow : 0)); sf_have_chord = 1; pc_name(cd_root >= 0 ? cd_root : 0, #sf_cname);
+      );
+    );
+  );
+  slider1 == 0 ? ( sf_allow = 4095; );
+);
+// output pitch for input pitch p, or -1 for mute
+function sf_snap(p) local(d, r, q) (
+  (sf_allow >> (p % 12)) & 1 ? p : (
+    slider4 == 3 ? -1 : (
+      r = -1; d = 1;
+      loop(6,
+        r < 0 ? (
+          q = slider4 == 0 ? p - d : (slider4 == 2 ? p + d : -1);
+          slider4 == 1 ? ( ((sf_allow >> mod12(p - d)) & 1) ? (q = p - d) : ( ((sf_allow >> mod12(p + d)) & 1) ? (q = p + d) : (q = -1) ); ) :
+            ( (q >= 0 && !((sf_allow >> mod12(q)) & 1)) ? (q = -1); );
+          q >= 0 ? (r = q);
+        );
+        d += 1;
+      );
+      r;
+    )
+  );
+);
+
+@serialize
+file_string(0, #sf_chords); sf_reparse = 1;
+
+@block
+sf_reparse ? ( sf_reparse = 0; cp_parse(#sf_chords); );
+sf_update();
+while (midirecv(off_, m1_, m2_, m3_)) (
+  st_ = m1_ & 0xF0; ch_ = m1_ & 15; ix_ = ch_ * 128 + m2_;
+  (slider1 == 3 && ch_ == slider10 - 1 && (st_ == 0x90 || st_ == 0x80)) ? (
+    // chord feed: not played, only listened to
+    (st_ == 0x90 && m3_ > 0) ? (SFF[m2_] = 1) : (SFF[m2_] = 0);
+    sf_update();
+  ) : (st_ == 0x90 && m3_ > 0) ? (
+    q_ = sf_snap(m2_);
+    q_ >= 0 ? (
+      o_ = q_ + slider6 * 12 + slider7;
+      (o_ >= 0 && o_ <= 127) ? (
+        v_ = max(1, min(127, floor(m3_ * slider9 / 100 + slider8 + 0.5)));
+        // a retriggered key first ends its old note
+        SFM[ix_] >= 0 ? midisend(off_, 0x80 + ch_, SFM[ix_], 0);
+        SFM[ix_] = o_; midisend(off_, 0x90 + ch_, o_, v_);
+        sprintf(#sf_last, "last note: %d in -> %d out", m2_, o_); sf_lin = m2_; sf_lout = o_;
+      ) : ( SFM[ix_] = -1; );
+    ) : ( SFM[ix_] = -1; );
+  ) : (st_ == 0x80 || st_ == 0x90) ? (
+    SFM[ix_] >= 0 ? ( midisend(off_, 0x80 + ch_, SFM[ix_], m3_); SFM[ix_] = -1; ) : 0;
+  ) : (
+    (st_ == 0xB0 && m2_ == 123) ? ( i_ = 0; loop(2048, SFM[i_] = -1; i_ += 1; ); );
+    st_ == 0xA0 ? ( SFM[ix_] >= 0 ? midisend(off_, m1_, SFM[ix_], m3_); ) : midisend(off_, m1_, m2_, m3_);
+  );
+);
+
+@gfx 1000 600
+gfx_clear = 0x181614;
+ui_begin();
+// ---------------------------------------------------------------- header
+gfx_setfont(1, "Arial", 30, 98);
+gfx_set(0.35, 0.82, 0.5, 1); gfx_x = 20; gfx_y = 14; gfx_drawstr("SCALE");
+gfx_set(1, 1, 1, 1); gfx_x = 112; gfx_y = 14; gfx_drawstr("FILTER");
+gfx_setfont(1, "Arial", 12);
+gfx_set(0.6, 0.6, 0.62, 1); gfx_x = 22; gfx_y = 54; gfx_drawstr("transpose, velocity, and limit the keys to a scale");
+gfx_x = 22; gfx_y = 70; gfx_drawstr("or to the chord the song is on - insert before the instrument");
+sf_mode_name(slider1, #t_); gfx_set(0.95, 0.6, 0.2, 1);
+r_ = ui_lcd(270, 14, 400, 78, "", 1);
+gfx_setfont(1, "Courier New", 13, 98); gfx_set(0.95, 0.6, 0.2, 1); gfx_x = 314; gfx_y = 22; gfx_drawstr("MODE");
+gfx_setfont(1, "Courier New", 28, 98); gfx_set(1, 0.72, 0.25, 1); gfx_measurestr(#t_, w_, h_); gfx_x = 470 - w_ / 2; gfx_y = 46; gfx_drawstr(#t_);
+gfx_setfont(1, "Arial", 12);
+r_ == -1 ? ( v_ = slider1 - 1; v_ < 0 ? (v_ = 3); ui_setsl(1, v_); );
+r_ == 1 ? ( v_ = slider1 + 1; v_ > 3 ? (v_ = 0); ui_setsl(1, v_); );
+r_ == 2 ? ( gfx_x = 270; gfx_y = 92; v_ = gfx_showmenu(#m_mode); v_ > 0 ? ui_setsl(1, v_ - 1); );
+
+// ---------------------------------------------------------------- keys
+ui_panel(20, 104, 960, 102, "KEYS", 0.35, 0.82, 0.5);
+ui_label(65, 128, "KEY"); pc_name(slider2, #t_); ui_sel(30, 142, 70, 28, 2, 0, 11, #t_, #m_key);
+ui_label(205, 128, "SCALE"); sf_scale_name(slider3, #t_); ui_sel(110, 142, 190, 28, 3, 0, 12, #t_, #m_scale);
+ui_label(400, 128, "OUT-OF-SCALE NOTES"); sf_act_name(slider4, #t_); ui_sel(310, 142, 180, 28, 4, 0, 3, #t_, #m_act);
+ui_label(590, 128, "CHORD KEYS"); sf_res_name(slider5, #t_); ui_sel(500, 142, 180, 28, 5, 0, 2, #t_, #m_res);
+gfx_set(0.55, 0.55, 0.58, 1); gfx_setfont(1, "Arial", 11);
+slider1 == 0 ? strcpy(#t_, "all keys pass - only transpose / velocity apply") : (
+  slider1 == 1 ? strcpy(#t_, "only the notes of the scale are played; the others are snapped or muted") : (
+  slider1 == 2 ? strcpy(#t_, "the allowed keys follow the typed chord chart, bar by bar") : strcpy(#t_, "the allowed keys follow the chord notes arriving on the chord-feed channel")));
+gfx_x = 30; gfx_y = 182; gfx_drawstr(#t_); gfx_setfont(1, "Arial", 12);
+ui_panel(700, 104, 280, 102, "CHORD FEED", 0.68, 0.48, 0.92);
+ui_label(760, 128, "CHANNEL"); sprintf(#t_, "%d", slider10); ui_sel(725, 142, 70, 28, 10, 1, 16, #t_, 0);
+gfx_set(0.55, 0.55, 0.58, 1); gfx_setfont(1, "Arial", 11); gfx_x = 712; gfx_y = 180; gfx_drawstr("send the chord track here and remap"); gfx_x = 712; gfx_y = 192; gfx_drawstr("its MIDI channel to this one"); gfx_setfont(1, "Arial", 12);
+
+// ---------------------------------------------------------------- raise / lower
+ui_panel(20, 214, 540, 102, "RAISE / LOWER", 0.96, 0.62, 0.18);
+sprintf(#t_, "%+d", slider6); ui_knob(6, 64, 270, -3, 3, 1, 0.96, 0.62, 0.18, "OCTAVES", #t_);
+sprintf(#t_, "%+d", slider7); ui_knob(7, 152, 270, -12, 12, 1, 0.96, 0.62, 0.18, "SEMITONES", #t_);
+sprintf(#t_, "%+d", slider8); ui_knob(8, 262, 270, -60, 60, 1, 0.95, 0.38, 0.5, "VELOCITY +/-", #t_);
+sprintf(#t_, "%d%%", slider9); ui_knob(9, 366, 270, 25, 200, 1, 0.95, 0.38, 0.5, "VELOCITY SCALE", #t_);
+sprintf(#t_, "total %+d semitones", slider6 * 12 + slider7); gfx_set(0.7, 0.7, 0.72, 1); gfx_setfont(1, "Arial", 12, 98); gfx_x = 430; gfx_y = 250; gfx_drawstr(#t_);
+ui_btn(430, 276, 100, 24, "RESET", 0, 0.5, 0.5, 0.5) ? ( ui_setsl(6, 0); ui_setsl(7, 0); ui_setsl(8, 0); ui_setsl(9, 100); );
+gfx_setfont(1, "Arial", 12);
+// chord now
+ui_panel(570, 214, 410, 102, "CHORD NOW", 0.25, 0.72, 0.88);
+sf_have_chord ? ( gfx_setfont(1, "Courier New", 44, 98); gfx_set(1, 0.72, 0.25, 1); gfx_measurestr(#sf_cname, w_, h_); gfx_x = 775 - w_ / 2; gfx_y = 244; gfx_drawstr(#sf_cname); ) :
+  ( gfx_setfont(1, "Arial", 14); gfx_set(0.5, 0.5, 0.54, 1); ui_ctext(775, 258, slider1 >= 2 ? "waiting for a chord ..." : "not following chords"); );
+gfx_setfont(1, "Arial", 12);
+bpb_ = ts_num > 0 ? ts_num : 4; gfx_set(0.6, 0.6, 0.62, 1); sprintf(#t_, "bar %d beat %d", floor(beat_position / bpb_) + 1, floor(beat_position % bpb_) + 1); ui_text(580, 296, #t_);
+
+// ---------------------------------------------------------------- chord chart text (mode 2)
+ui_panel(20, 324, 960, 74, slider1 == 2 ? "CHORD CHART     /  next bar     ,  next chord in the bar     follows the project bars" : "CHORD CHART  (used in mode CHORD CHART)", slider1 == 2 ? 0.96 : 0.4, slider1 == 2 ? 0.62 : 0.4, slider1 == 2 ? 0.18 : 0.42);
+c_ = ui_tfield(1, 30, 350, 740, 34, #sf_chords);
+c_ ? ( sf_reparse = 1; );
+ui_btn(780, 350, 190, 34, "EXAMPLES", 0, 0.25, 0.72, 0.88) ? (
+  gfx_x = 780; gfx_y = 384; v_ = gfx_showmenu(#m_ex);
+  v_ == 1 ? strcpy(#sf_chords, "/C/G/Am/F/");
+  v_ == 2 ? strcpy(#sf_chords, "/Am/F/C/G/");
+  v_ == 3 ? strcpy(#sf_chords, "/A7/D7/A7/A7/D7/D7/A7/A7/E7/D7/A7/E7/");
+  v_ == 4 ? strcpy(#sf_chords, "/Dm7/G7/Cmaj7/Cmaj7/");
+  v_ == 5 ? strcpy(#sf_chords, "/Am/G/F/E/");
+  v_ > 0 ? ( sf_reparse = 1; ui_setsl(1, 2); );
+);
+
+// ---------------------------------------------------------------- the allowed keys on a piano
+ui_panel(20, 406, 960, 150, "ALLOWED KEYS  (amber = the notes that are played)", 0.35, 0.82, 0.5);
+k_ = 0; loop(128, SFA[k_] = (k_ >= 36 && k_ <= 95 && ((sf_allow >> (k_ % 12)) & 1)) ? 1 : 0; k_ += 1; );
+hk_base = SFA; draw_keys(30, 430, 940, 96, 36, 95); hk_base = HELD;
+gfx_set(0.7, 0.7, 0.72, 1); ui_text(30, 534, #sf_last);
+sprintf(#t_, "%d of 12 notes allowed", pop12(sf_allow)); ui_text(780, 534, #t_);

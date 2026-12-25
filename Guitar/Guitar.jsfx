@@ -88,7 +88,7 @@ vbase = NV*6; vlen = NV*7; vnch = NV*8; vnote = NV*9; vgain = NV*10;
 // text / UI tables
 pkey = 800; pname = 810; psub = 820;
 PP = 790;
-ctl = 900; NC = 9;
+ctl = 900; NCTL = 9;
 keys = 1000;      // 128 slots: velocity of the key currently down (for the keyboard display)
 cand = 1150;      // up to 16 round-robin / layer candidates for the current note
 divb = 1170;      // delay sync divisions in beats
@@ -179,9 +179,8 @@ function tanhx(x)
   (e - 1) / (e + 1);
 );
 
-@slider
-// (re)load the sample set when the guitar changes
-slider1 != loaded ? (
+// sample loader as a function: called from @slider and checked in @block, because a change made in the UI does not always run @slider
+function pn_load() (
   loaded = slider1;
   ld_i = 0; loop(NV, vact[ld_i] = 0; ld_i += 1; );
   memset(keys, 0, 128);
@@ -268,8 +267,14 @@ slider1 != loaded ? (
   fh > 0 ? file_close(fh);
   guitar_norm = 0.8 / norm_peak;
 );
+function pn_chk() ( (slider1 != loaded && !pn_busy) ? ( pn_busy = 1; pn_load(); pn_busy = 0; ); );   // never two loads at once (@slider and @block run on different threads)
+
+@slider
+// (re)load the sample set when the guitar changes
+pn_chk();
 
 @block
+pn_chk();
 while (rqr != rqw) ( midisend(0, rq[rqr * 3], rq[rqr * 3 + 1], rq[rqr * 3 + 2]); rqr = (rqr + 1) & 255; );
 while (midirecv(offs, m1, m2, m3)) (
   st = m1 & 0xF0;

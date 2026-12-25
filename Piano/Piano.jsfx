@@ -30,7 +30,7 @@ vbase = NV*6; vlen = NV*7; vnch = NV*8; vnote = NV*9; vgain = NV*10;
 
 // text / UI tables
 pkey = 800; pname = 810; psub = 820;
-ctl = 900; NC = 4;
+ctl = 900; NCTL = 4;
 keys = 1000;      // 128 slots: velocity of the key currently down (for the keyboard display)
 
 // sample tables (one entry per loaded sample)
@@ -38,10 +38,10 @@ sroot = 1200; slo = sroot + MAXS; shi = slo + MAXS; slv = shi + MAXS; shv = slv 
 sbase = shv + MAXS; slen = sbase + MAXS; snch = slen + MAXS; sfs = snch + MAXS;
 sgain = sfs + MAXS; stune = sgain + MAXS;
 
-// reverb tables (sample tables above use 1200 .. 3119)
-cbase = 3200; clen = 3216; cidx = 3232; cst = 3248;   // 16 combs
-abase = 3264; alen = 3272; aidx = 3280;               // 8 all-pass filters
-ctun = 3300; atun = 3310;
+// reverb tables (sample tables above use 1200 .. 3311 - the reverb tables must stay clear of them)
+cbase = 3400; clen = 3416; cidx = 3432; cst = 3448;   // 16 combs
+abase = 3464; alen = 3472; aidx = 3480;               // 8 all-pass filters
+ctun = 3500; atun = 3510;
 
 SCR = 4096;               // scratch (4096 slots) used to skip sample start offsets
 REV = 8192;               // reverb delay lines
@@ -127,13 +127,9 @@ function tanhx(x)
   (e - 1) / (e + 1);
 );
 
-@slider
-rv_fb = 0.7 + slider3 * 0.28;
-rv_damp = slider4 * 0.4;
-rv_wet = slider2 * 3;
+// sample loader as a function: called from @slider and checked in @block, because a preset change made in the UI does not always run @slider
+function pn_load() (
 
-// (re)load the sample set when the piano changes
-slider1 != loaded ? (
   loaded = slider1;
   ld_i = 0; loop(NV, vact[ld_i] = 0; ld_i += 1; );
   memset(keys, 0, 128);
@@ -221,8 +217,18 @@ slider1 != loaded ? (
   fh > 0 ? file_close(fh);
   piano_norm = 0.8 / norm_peak;
 );
+function pn_chk() ( (slider1 != loaded && !pn_busy) ? ( pn_busy = 1; pn_load(); pn_busy = 0; ); );   // never two loads at once (@slider and @block run on different threads)
+
+@slider
+rv_fb = 0.7 + slider3 * 0.28;
+rv_damp = slider4 * 0.4;
+rv_wet = slider2 * 3;
+
+// (re)load the sample set when the piano changes
+pn_chk();
 
 @block
+pn_chk();
 while (midirecv(offs, m1, m2, m3)) (
   st = m1 & 0xF0;
   rct = rc_decode(m1, m2, m3);
@@ -389,7 +395,7 @@ gmd && !glmd ? (
   );
   // knobs
   gci = 0;
-  loop(NC,
+  loop(NCTL,
     gco = ctl + gci * 9;
     gkx = 625 + gci * 98; gky = 204;
     (mouse_x >= gkx - 28 && mouse_x < gkx + 28 && mouse_y >= gky - 28 && mouse_y < gky + 24) ? (
@@ -409,7 +415,7 @@ gmd && gdrag >= 0 ? (
 );
 mouse_wheel != 0 ? (
   gci = 0;
-  loop(NC,
+  loop(NCTL,
     gco = ctl + gci * 9; gkx = 625 + gci * 98; gky = 204;
     (mouse_x >= gkx - 28 && mouse_x < gkx + 28 && mouse_y >= gky - 28 && mouse_y < gky + 24) ? (
       gv = slider(gco[6]) + (mouse_wheel > 0 ? 1 : -1) * (gco[5] - gco[4]) * 0.04;
@@ -477,7 +483,7 @@ gfx_set(0.16, 0.17, 0.19, 1); gfx_rect(572, 108, 416, 192, 0);
 gfx_set(0.45, 0.60, 0.98, 1); gfx_rect(572, 108, 416, 2);
 gfx_setfont(1, "Arial", 12, 98); gfx_x = 580; gfx_y = 116; gfx_drawstr("REVERB and OUTPUT");
 gci = 0;
-loop(NC,
+loop(NCTL,
   gco = ctl + gci * 9; gv = slider(gco[6]);
   gkx = 625 + gci * 98; gky = 204;
   pn_cc(gci);
